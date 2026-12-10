@@ -1,0 +1,943 @@
+{
+  "version": "v2026.12.10-2",
+  "assets": [
+    {
+      "path": "assets/chapters/ch01-industrial-revolutions.png",
+      "source": "062780C-CH01.pptx",
+      "slides": [
+        8
+      ],
+      "description": "從機械化到人機協作：對照各次工業革命的主要改變。年代是教材的階段示意，不是所有產業同時轉換的分界。",
+      "width": 1275,
+      "height": 882,
+      "sha256": "207a7e79d3ed1edd04a2a60318b310557975506737cbbdf1a63c8c7054ae7921",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch01-quantum-chip.png",
+      "source": "062780C-CH01.pptx",
+      "slides": [
+        19
+      ],
+      "description": "量子晶片的外觀示例，對照下方位元與量子位元的說明。",
+      "width": 772,
+      "height": 263,
+      "sha256": "7e97719337400130188e91ce9e687dbf07a73995852e4e4bc2f1f43d22f7807f",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch01-connected-car.jpeg",
+      "source": "062780C-CH01.pptx",
+      "slides": [
+        28
+      ],
+      "description": "車聯網情境示意：車輛、感測資料與道路資訊互相配合。",
+      "width": 902,
+      "height": 560,
+      "sha256": "7ec2412af4dcf6fc08d775e846ead2b6e5dbd7127d1306abaaee9334ff671f33",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch01-ar-example.jpeg",
+      "source": "062780C-CH01.pptx",
+      "slides": [
+        47
+      ],
+      "description": "AR 示例：真實場景仍看得見，螢幕上再疊加數位物件。",
+      "width": 1015,
+      "height": 684,
+      "sha256": "a1f2725fc06b51100a3fe96fe0f7104ba42e5de3e53d08034ad5daa0efe00189",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch01-mixed-reality-example.webp",
+      "source": "062780C-CH01.pptx",
+      "slides": [
+        50
+      ],
+      "description": "混合實境情境示例：在真實空間中查看與操作數位視窗；具體互動依系統功能而定。",
+      "width": 1175,
+      "height": 555,
+      "sha256": "2349408a3fb47b4f8687e630caf7114b52eaa3c3c91e9422aa8fa6e9c3956004",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "0aaa8f604bb2253458dcb12d993c60a5a87b2c28b939f7672d287a8dcfa8bc56",
+      "encoding": "WebP lossless",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch01-sdg-goals.png",
+      "source": "062780C-CH01.pptx",
+      "slides": [
+        70
+      ],
+      "description": "永續發展目標圖示：對照講義中的社會、環境與經濟議題。",
+      "width": 1130,
+      "height": 561,
+      "sha256": "a8987cd7e0deecc590a7f7e136cfbb2ee376ab31d41a5cf9342c306a89b90ce0",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch02-analog-digital.png",
+      "source": "062780C-CH02.pptx",
+      "slides": [
+        4
+      ],
+      "description": "類比波形與數位訊號對照：先看連續變化，再看離散狀態。",
+      "width": 1194,
+      "height": 637,
+      "sha256": "bc55e72b365a745c67332e83a165c25c24cf708e9650c192e0e76232b64c4d8e",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch02-character-encoding.png",
+      "source": "062780C-CH02.pptx",
+      "slides": [
+        31
+      ],
+      "description": "從鍵盤輸入到螢幕顯示：文字、數值編碼與位元之間的對應。",
+      "width": 1182,
+      "height": 709,
+      "sha256": "a5f7f938d2bfde123ad33e0ffc546953ed1043735b696e757064e7e129ab4828",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch02-rgb-cmyk.png",
+      "source": "062780C-CH02.pptx",
+      "slides": [
+        37
+      ],
+      "description": "RGB 加色與 CMYK 減色示意，對照螢幕發光與印刷用色的差別。",
+      "width": 1192,
+      "height": 851,
+      "sha256": "55964a2bd39fc04a0c21bf24627bb6a0c4253b3e25a7574acafde6ba672fd8c2",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch02-sound-digitization.png",
+      "source": "062780C-CH02.pptx",
+      "slides": [
+        40
+      ],
+      "description": "聲音數位化的三個步驟：取樣、量化、編碼。",
+      "width": 1201,
+      "height": 253,
+      "sha256": "5778bb61d7836a3b966542f3f59e8c0fa3225b022ed8591585d8cd91f6fd594f",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch02-cpu-cycle.png",
+      "source": "062780C-CH02.pptx",
+      "slides": [
+        64
+      ],
+      "description": "CPU 指令週期圖：循著箭頭看擷取、解碼、執行與儲存結果。",
+      "width": 1228,
+      "height": 455,
+      "sha256": "df26d4389314c5ad822907b90e441983930e7f5d864f99d19853f01288e04bd9",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch02-memory-modules.png",
+      "source": "062780C-CH02.pptx",
+      "slides": [
+        75
+      ],
+      "description": "記憶體模組外觀示例：不同世代的接腳與缺口設計不同，不能只看外形相似就互換。",
+      "width": 990,
+      "height": 603,
+      "sha256": "6ae6590c514c40f7812e0a66ab4fe51f1d70d616f323ffb9142e032f1cc26e27",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch02-software-categories.png",
+      "source": "062780C-CH02.pptx",
+      "slides": [
+        86
+      ],
+      "description": "軟體分類圖：系統軟體負責管理與支援，應用軟體協助完成使用者工作。",
+      "width": 1045,
+      "height": 511,
+      "sha256": "7522bb5c828ec9545ef360a17a2185b11cb7ea992950b0fdcd59eafd1947a772",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch03-turing-test.webp",
+      "source": "062780C-CH03.pptx",
+      "slides": [
+        5
+      ],
+      "description": "圖靈測試的文字對談情境：判斷者不知道回答來自人或機器。",
+      "width": 1187,
+      "height": 570,
+      "sha256": "ada8669d24f0d24483e5da7f522d2d4ea132c267db93673f32ac4593261c4073",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "9669139dd6d3e9f1c98fb44ecbbe73e1e40f4ea74a8c53fb4ff6d2113d6ec2dd",
+      "encoding": "WebP lossless",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch03-iris-examples.png",
+      "source": "062780C-CH03.pptx",
+      "slides": [
+        24
+      ],
+      "description": "鳶尾花分類示例：觀察可量測的特徵，並對照已知品種標籤。",
+      "width": 991,
+      "height": 372,
+      "sha256": "68d726bbb4ac3b0470c72bbb1b252568d27e8897169e10bd31c24e9907fd742a",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch03-neural-network.png",
+      "source": "062780C-CH03.pptx",
+      "slides": [
+        30
+      ],
+      "description": "人工神經網路示意：輸入、隱藏層與輸出之間以帶權重的連結傳遞訊息。",
+      "width": 803,
+      "height": 543,
+      "sha256": "66153f65e0c8a499d37e7fbc89ffeaa70100a3abd21e02a7d45bfcc6ee59bfaf",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch03-cnn.png",
+      "source": "062780C-CH03.pptx",
+      "slides": [
+        33
+      ],
+      "description": "CNN 示意：從影像擷取特徵，再進行分類。",
+      "width": 1095,
+      "height": 635,
+      "sha256": "cd86dda141482a1ed2d683c136a65fd8727e15493077239ee70c0b2fc06e9f67",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch03-recurrent-network.png",
+      "source": "062780C-CH03.pptx",
+      "slides": [
+        37
+      ],
+      "description": "RNN 展開圖：每個時間點除了新輸入，也接收前一步的狀態。",
+      "width": 1081,
+      "height": 520,
+      "sha256": "6803949ea8f25b87884e8a06bca7cd3d25870903d9a4d86e69f16a976cb02d40",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch03-collaborative-robot.png",
+      "source": "062780C-CH03.pptx",
+      "slides": [
+        77
+      ],
+      "description": "協作型機器人應用照片，對照講義中的人機分工與工作空間。",
+      "width": 948,
+      "height": 492,
+      "sha256": "fa5c79d1815266f489d4b36aa955d3713b7914cfa10471fc2da603e087c10e88",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch03-service-robot.jpeg",
+      "source": "062780C-CH03.pptx",
+      "slides": [
+        83
+      ],
+      "description": "服務型機器人情境：把感測、互動與實體動作連起來，具體能力仍要看產品設計。",
+      "width": 1021,
+      "height": 597,
+      "sha256": "6f81b67a0ea1eed0fd315da410323c14a6172e38713535db46468a9e076b4755",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-lan.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        5
+      ],
+      "description": "區域網路示例：在有限範圍內連接電腦、伺服器與共用設備。",
+      "width": 961,
+      "height": 504,
+      "sha256": "7271e229d2bcd5bb762415b4f8c41f4324e332263eed090528255d7b0e53f7a5",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-bus-topology.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        14
+      ],
+      "description": "匯流排拓樸：設備共用一條主要傳輸路徑。",
+      "width": 956,
+      "height": 430,
+      "sha256": "e7fec66b8b4b086b98f57f8adff1a21eb88cf37b9559997379d40cf54bc09b84",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-star-topology.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        16
+      ],
+      "description": "星狀拓樸：各設備連到中央設備。",
+      "width": 728,
+      "height": 495,
+      "sha256": "40ae185da00d3b16228a5a38b32294d29069ec9a6a784a590776c0ac716b1f90",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-mesh-topology.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        17
+      ],
+      "description": "網狀拓樸：設備間有多條連線，可提供多種路徑。",
+      "width": 672,
+      "height": 555,
+      "sha256": "6d6cfbd2bd67efbe4e2d5ad04a0f5313866aa43103f8634c3283b0e70a2952d2",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-client-server.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        21
+      ],
+      "description": "主從式架構：用戶端向伺服器提出服務請求。",
+      "width": 1126,
+      "height": 437,
+      "sha256": "3d6b77f67e4790a04831b26e724dcc2d36363292244d9f0be7e89e4231b5cb65",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-peer-to-peer.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        25
+      ],
+      "description": "對等式架構：參與的電腦可互相分享資源。",
+      "width": 1172,
+      "height": 433,
+      "sha256": "f0fc8866a39a9b91c8fc006ac0a1db275b76dcebf6ebab275b836ecc57f89e0c",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-cdn.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        29
+      ],
+      "description": "CDN 示意：將內容放到較靠近使用者的節點，減少每次都回到原始伺服器的需要。",
+      "width": 1233,
+      "height": 624,
+      "sha256": "cf74916df2a3fc81020420a1807e377284729aa1a94b888b7bc41810f5c29644",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-twisted-pair.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        33
+      ],
+      "description": "雙絞線內部：一對銅線互相絞繞，與外層護套組成常見網路線。",
+      "width": 459,
+      "height": 344,
+      "sha256": "f5807576ff049915d4180ef23b0e87a52311b147cc9831c391de39428579c447",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-optical-fiber.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        35
+      ],
+      "description": "光纖剖面：比較纖芯、包覆層與外部保護層。",
+      "width": 893,
+      "height": 241,
+      "sha256": "7f7833f711954b2486246c9b032b8fa7306ef756ef1636e194c35e7cd6d7617e",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-network-adapters.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        42
+      ],
+      "description": "不同介面的網路卡：USB 轉接器與 PCIe 擴充卡都是讓裝置連網的方式。",
+      "width": 1074,
+      "height": 762,
+      "sha256": "a5bfbbbfdb01824b4386e91bd915ccc23442f69012c2037af61f728aa8a746a2",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-network-switch.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        46
+      ],
+      "description": "交換器轉送示意：在區域網路內把訊框送向目的裝置所在的連接埠。",
+      "width": 1273,
+      "height": 716,
+      "sha256": "058678648780eb85044bafabfa1af4ff0b7924aefb494f88a1979be2433c9698",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-router-networks.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        50
+      ],
+      "description": "路由器連接不同網路，依目的地選擇下一段路徑。",
+      "width": 1290,
+      "height": 879,
+      "sha256": "10685d081d5056e628579787935a767f31ca5a7b48626c3b7cf7ad9aa11e2770",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-osi-layers.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        55
+      ],
+      "description": "OSI 七層模型：從下方實體傳輸往上看各層的分工。",
+      "width": 1391,
+      "height": 851,
+      "sha256": "30ea172dc4b39cbd056a393d69c4be5d815caee091e594aadb307034d3bd212b",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch04-tcpip-layers.png",
+      "source": "062780C-CH04.pptx",
+      "slides": [
+        58
+      ],
+      "description": "教材採用的 TCP/IP 四層模型，請對照講義中的封包傳遞例子。",
+      "width": 466,
+      "height": 418,
+      "sha256": "6e479213692041bca9d760aa09138497507d7d0ef4309f2526310f69502eb502",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch05-personal-wireless.webp",
+      "source": "062780C-CH05.pptx",
+      "slides": [
+        12
+      ],
+      "description": "個人無線連線情境：手機與耳機、穿戴裝置、感測器等周邊交換資料。",
+      "width": 1193,
+      "height": 572,
+      "sha256": "234235f84c98473f85334e838fd7da7b5bfbd82b6193dfacaba5d898f2f476d1",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "4ccd14ddc93edf8d94161dd098f2557d3534655d8f49e1c2e3385d3430b9b6c1",
+      "encoding": "WebP lossless",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch05-uwb-location.png",
+      "source": "062780C-CH05.pptx",
+      "slides": [
+        15
+      ],
+      "description": "AirTag 與尋物 App 示例；圖中顯示地圖位置，近距離精確尋找仍依裝置與功能支援而定。",
+      "width": 1072,
+      "height": 615,
+      "sha256": "d55cad127fae674d971dfe7a8358e72d8d2c4cd75d2217f92d514427ed34a265",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch05-contactless-card.png",
+      "source": "062780C-CH05.pptx",
+      "slides": [
+        38
+      ],
+      "description": "感應票證使用情境：把卡片靠近讀取設備，與藍牙連續傳輸的使用方式不同。",
+      "width": 937,
+      "height": 572,
+      "sha256": "f7ebf154c8267f4985490b9250edee612c9dd1b0bbbdf57018815897445728c7",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch05-rfid-reader-tags.webp",
+      "source": "062780C-CH05.pptx",
+      "slides": [
+        29
+      ],
+      "description": "RFID 讀取器與標籤：讀取器發出訊號，標籤回傳識別資訊。",
+      "width": 1204,
+      "height": 517,
+      "sha256": "4adc1f9279dd0f3e07e51cec2b7e169748490ef4647932ff69ca3c0ee647628d",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "9d1fb65f66d325b0f27c468d1049a500a20f55f845079a0bbfcfc938f498344c",
+      "encoding": "WebP lossless",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch05-cellular-cells.png",
+      "source": "062780C-CH05.pptx",
+      "slides": [
+        43
+      ],
+      "description": "蜂巢式行動網路示意：不同基地台分工覆蓋區域，移動時需要換手。",
+      "width": 1215,
+      "height": 599,
+      "sha256": "9b219f71c9d4afade250d4c9cc99ab3c1b5abfc4d24381b7c4b4021727140221",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch05-non-terrestrial-network.png",
+      "source": "062780C-CH05.pptx",
+      "slides": [
+        68
+      ],
+      "description": "非地面網路示意：地面基地台與衛星等節點相互補充覆蓋。圖中數量為教材製作時的資料。",
+      "width": 1160,
+      "height": 853,
+      "sha256": "c06a88dabec0ec924be8dbd752af4433a5f83ce73396f60aba77dd2cd6554201",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch05-satellite-links.webp",
+      "source": "062780C-CH05.pptx",
+      "slides": [
+        72
+      ],
+      "description": "衛星網路與星間連線示意：把跨節點轉送延伸到太空中。",
+      "width": 1189,
+      "height": 499,
+      "sha256": "3922aacd7cf2791c2566038775a9001b8ee90b77cb4fd113f00e6c609e7eb066",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "11571a01ab2b29fc105eabfead9fa7e03fc51b373971bb34817890b333d2fd33",
+      "encoding": "WebP quality 100",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch06-ipv4-bits.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        10
+      ],
+      "description": "一組 IPv4 位址的十進位與二進位對照：每組 8 位元，四組共 32 位元。",
+      "width": 1096,
+      "height": 165,
+      "sha256": "91c7eba2971779a3f98aef14876c59e7462dd5c8f0bfcb0a9ca2b8bff61fce66",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-ipv4-classes.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        12
+      ],
+      "description": "歷史 Class A／B／C 的網路與主機分界。現代實際分界以 CIDR 前綴或子網路遮罩為準；D、E 不是一般主機網段。",
+      "width": 1238,
+      "height": 487,
+      "sha256": "83789ec08571a4c9be92a113cbb572a7ebc2ce695039ce4aa721a39dd8fd4129",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-subnet-mask-bits.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        19
+      ],
+      "description": "遮罩的 1 保留網路部分、0 留給主機部分。圖中 /24 只是其中一個例子。",
+      "width": 1204,
+      "height": 339,
+      "sha256": "682a24315a178d46386590074089f63de0ac0595c04046018289025293d1d8ed",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-web-request.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        37
+      ],
+      "description": "瀏覽器與網頁伺服器互動示意：請求內容，再接收並呈現網頁。",
+      "width": 1241,
+      "height": 429,
+      "sha256": "f897608b05cb70b9cf9d23514c363d6f60cada4187e4285c1811be66dbdeb563",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-responsive-layout.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        40
+      ],
+      "description": "同一份網頁在電腦、平板與手機上調整版面。",
+      "width": 1062,
+      "height": 405,
+      "sha256": "6b490137d0452e47637a80d10fc8b16d119af47d6c61eee5f3433a6535e57997",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-iot-layers.webp",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        53
+      ],
+      "description": "物聯網三層架構：感知層蒐集資料、網路層傳輸、應用層提供服務。",
+      "width": 1174,
+      "height": 847,
+      "sha256": "23313b5fc79fc65a0e04a8095f3c444901ca3ef968c0b31b885e214961d8b807",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "d08dc419493639953b321ae64345d617398e9828c803dc02361f28868e8f89e3",
+      "encoding": "WebP lossless",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch06-smart-sensors.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        56
+      ],
+      "description": "感測裝置外觀與內部構造示例：感測器負責量測，仍要搭配供電、處理與通訊。",
+      "width": 1039,
+      "height": 364,
+      "sha256": "183fa9ee5fdd1edb67278ad3f3ad68b8cbbfb78582d95cac6162a8d399e288b6",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-sensor-network.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        64
+      ],
+      "description": "感測節點匯集資料，再經網路連到後端服務的示意。",
+      "width": 1256,
+      "height": 809,
+      "sha256": "83d9838ae56f2a55212d1ca6c35943066a8385c64609c5cb7f03f6258d010466",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-matter-home.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        81
+      ],
+      "description": "智慧家庭互通情境：Matter 處理裝置間的相容協作，底層仍需要適當的連線。",
+      "width": 1194,
+      "height": 524,
+      "sha256": "8d8690378d66ca1e9f03b0dfcbf1b36c4afb305d5a9e3e67be35165a9bfe375a",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch06-smart-agriculture.png",
+      "source": "062780C-CH06.pptx",
+      "slides": [
+        96
+      ],
+      "description": "智慧農業示意：把田間感測、通訊與管理畫面連成一套工作流程。",
+      "width": 1216,
+      "height": 492,
+      "sha256": "4dad4a10ab91a2ab2c2f40cd770a0e30d3003023db9d25090d7dc0b2464639fc",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch7-microservices.png",
+      "source": "062780C-CH07.pptx",
+      "slides": [
+        17
+      ],
+      "description": "讀圖先找「訂單」：買一件商品，需要和庫存、付款、出貨等服務協作。拆開後各服務有自己的工作，但仍需互相配合。",
+      "width": 1188,
+      "height": 597,
+      "sha256": "7d3e3948b61bae17dc7397fbb27c5fbf9d879e54705e98585e9659847a149abb",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch7-modular-datacenter.webp",
+      "source": "062780C-CH07.pptx",
+      "slides": [
+        40
+      ],
+      "description": "把一個個模組看成可擴充的機房單元；除了伺服器，也要考慮冷卻、供電、維修空間與對外網路。",
+      "width": 1182,
+      "height": 636,
+      "sha256": "9588502e9582257d2d867c4e9dd4007173b06bd7ed1b4d5880997a57b2881d50",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "174c85908b4beb028ae42c79bd3c7f525c7df182d8e196519513d97d2ea9d1d0",
+      "encoding": "WebP quality 100",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch7-edge-architecture.png",
+      "source": "062780C-CH07.pptx",
+      "slides": [
+        50
+      ],
+      "description": "由下往上讀：設備產生資料，附近節點做即時處理，雲端整合長期資料。不是每筆原始資料都必須一路上傳。",
+      "width": 1182,
+      "height": 863,
+      "sha256": "5d65f0a3e28c814415c759a0f64bb8fb53ddefb06885339ef1448fdc0ba4cf7f",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch7-fog-cloud.png",
+      "source": "062780C-CH07.pptx",
+      "slides": [
+        59
+      ],
+      "description": "霧節點像區域分隊，先整合附近裝置，再和中央雲端合作；它強調分層與分散的協作。",
+      "width": 1243,
+      "height": 694,
+      "sha256": "ed113b299e0d4f4492ddbb2611be062501701cb76dfb4d863d5677ccc12f462c",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch8-transaction-ledger.png",
+      "source": "062780C-CH08.pptx",
+      "slides": [
+        13
+      ],
+      "description": "讀圖時分開兩件事：交易要先被驗證，再依共識規則加入帳本。圖中「傳送價值」是帳本上的狀態更新，不是把硬幣搬過網路。",
+      "width": 1219,
+      "height": 811,
+      "sha256": "cd71a862a6bdddf52bf5bd109eeb1c72c4f12bf6e534e0b8f5e137491bdcbb7b",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch8-defi-comparison.png",
+      "source": "062780C-CH08.pptx",
+      "slides": [
+        28
+      ],
+      "description": "上圖把銀行放在流程中間，下圖用合約說明自動執行。這是簡化示意；實際 DeFi 常透過資金池運作，不一定是兩個人直接互借。",
+      "width": 1131,
+      "height": 664,
+      "sha256": "c6b359ef4144c9030e03d30eb1c871d21cdf00320daca56a5b50ad37b9547f45",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch8-fintech-tree.png",
+      "source": "062780C-CH08.pptx",
+      "slides": [
+        64
+      ],
+      "description": "先看根再看果：數位身分屬制度基礎；機器學習屬工具；數位銀行、電子貨幣和融資平台才是應用活動。",
+      "width": 1007,
+      "height": 829,
+      "sha256": "c52da9c2a5524032bbfc72741891118697089717b1083f308a232b6314715ccb",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch9-four-flows.png",
+      "source": "062780C-CH09.pptx",
+      "slides": [
+        11
+      ],
+      "description": "沿著箭頭追蹤：訂單和確認訊息是資訊流，付款是金流，商品配送是物流，買賣與權利移轉屬商流。",
+      "width": 1213,
+      "height": 834,
+      "sha256": "93d736dac440f79c39079d0d5c92e6d8dac91e2c5b93724e2984a20e141b78e5",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch9-o2o-omo.png",
+      "source": "062780C-CH09.pptx",
+      "slides": [
+        20
+      ],
+      "description": "教材用「導流」和「融合」幫助區分。實際上不是兩個互不相容的世界，而是整合程度與經營重點不同。",
+      "width": 1252,
+      "height": 620,
+      "sha256": "96da9c473c77f0ab81fc598c44e0cee795da3fb11b48538ab2a3659bef6125f2",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch9-third-party-payment.png",
+      "source": "062780C-CH09.pptx",
+      "slides": [
+        28
+      ],
+      "description": "這張圖是第三方支付流程的示意，實際保管、撥款和退款規則依服務而異；不能只因有第三方，就推論交易一定安全。",
+      "width": 1232,
+      "height": 634,
+      "sha256": "4f9cb46dff29533cb117b1963c040a29054dc8eb719fc21659ab9d0e3bd99f08",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch9-bnpl-flow.png",
+      "source": "062780C-CH09.pptx",
+      "slides": [
+        31
+      ],
+      "description": "讀圖分開「商品先到」與「付款時間往後」：延後付款不等於商品免費，消費者仍要依契約清償。",
+      "width": 1140,
+      "height": 560,
+      "sha256": "2aaf74ee74c39023ebc25853a7443b7e7b479dcb9518fe1cfa6d7a54d08558b7",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch10-dbms-architecture.png",
+      "source": "062780C-CH10.pptx，第9頁；與_上傳版相同圖片",
+      "slides": [],
+      "description": "資料庫管理系統架構",
+      "width": 833,
+      "height": 804,
+      "sha256": "f7513ca75f7e281a425e4b4569f6a3cdf01d8bdc86641b6a3a896729fde53b6c",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch10-hierarchical-model.png",
+      "source": "062780C-CH10.pptx，第11頁；與_上傳版相同圖片",
+      "slides": [],
+      "description": "階層式資料庫模型",
+      "width": 1029,
+      "height": 450,
+      "sha256": "950c86979760f1fd49f3c2f802c39a07a0561f373106ef999ff4476cb4102c89",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch10-network-model.png",
+      "source": "062780C-CH10.pptx，第12頁；與_上傳版相同圖片",
+      "slides": [],
+      "description": "網狀式資料庫模型",
+      "width": 722,
+      "height": 339,
+      "sha256": "7bd3d5658bf8cf7a2754f3717d88cd6e392b1450cab9ca71693917583c9f8cd5",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch10-table-row-column.png",
+      "source": "062780C-CH10.pptx，第13頁；與_上傳版相同圖片",
+      "slides": [],
+      "description": "資料表的欄位與紀錄",
+      "width": 594,
+      "height": 265,
+      "sha256": "3a3119c9ef5c06ced4b268b88e0e463b4908c071950bd15fe952d1a4f6d064f2",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch11-realtime-processing.webp",
+      "source": "062780C-CH11.pptx，第14頁；與_上傳版相同圖片",
+      "slides": [],
+      "description": "即時處理的情境",
+      "width": 1191,
+      "height": 637,
+      "sha256": "ac74a0f2261d08efc5bcd9d566a25332ca13d01922522cc005fb33c6a7de30c1",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說",
+      "sourceSha256": "7e3ab00a1369649a4d6254b8f349ee9cd613ffbdeee52489b2ec9de77313703b",
+      "encoding": "WebP lossless",
+      "originalDimensionsPreserved": true
+    },
+    {
+      "path": "assets/chapters/ch11-expert-system.png",
+      "source": "062780C-CH11.pptx，第18頁；與_上傳版相同圖片",
+      "slides": [],
+      "description": "專家系統架構",
+      "width": 1199,
+      "height": 341,
+      "sha256": "eb3e5219cc54cdce9e98ceebec702b655e87801198a9ce40d000818bc1ab964b",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch11-system-lifecycle.png",
+      "source": "062780C-CH11.pptx，第25頁；與_上傳版相同圖片",
+      "slides": [],
+      "description": "系統建置五階段",
+      "width": 1293,
+      "height": 742,
+      "sha256": "41646563c1f90cb007900fca9fe060c406f3ead32ae8bc5b57a59b20bddb4853",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch12-cia.png",
+      "source": "062780C-CH12.pptx：ppt/media/image5.png",
+      "slides": [],
+      "description": "對照成績表案例，辨認每項措施在保護哪個目標",
+      "width": 1187,
+      "height": 617,
+      "sha256": "d44557917608230351d020da2b13866804e8bb25669c34c7a740a08ce3a0ac59",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch12-pdca.png",
+      "source": "062780C-CH12.pptx：ppt/media/image7.png",
+      "slides": [],
+      "description": "每一輪檢查結果都應回到下一輪計畫",
+      "width": 1232,
+      "height": 782,
+      "sha256": "fcfd9c5f274ca4261db5c5dfb247480854e6b5b574ee668942b3141d86e09ad8",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch12-encryption.png",
+      "source": "062780C-CH12.pptx：ppt/media/image24.png",
+      "slides": [],
+      "description": "先理解明文與密文的差別，再分辨加密與簽章的用途",
+      "width": 1207,
+      "height": 315,
+      "sha256": "84d1cdb62344e4718c2a5c00dc9e1a9e090958c6c41994ce2e3e6f5e5e323080",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch13-ethics-principles.png",
+      "source": "062780C-CH13.pptx：ppt/media/image11.png",
+      "slides": [],
+      "description": "用四項原則檢查自己的分享與創作行為",
+      "width": 1274,
+      "height": 468,
+      "sha256": "84b7d17af998ca0f8ac2d12d836f7d4e876ee64436597c7c0386d125478f36f8",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch13-footprint-care.png",
+      "source": "062780C-CH13.pptx：ppt/media/image8.png",
+      "slides": [],
+      "description": "先檢查一個常用服務的公開範圍與第三方授權",
+      "width": 1236,
+      "height": 463,
+      "sha256": "06f3d14144e9cba3b61d0070c3f97ce1e7ff292822bacffdd9ff9483118a09c7",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch13-fair-use-factors.png",
+      "source": "062780C-CH13.pptx：ppt/media/image19.png",
+      "slides": [],
+      "description": "四項因素需要綜合衡量，不能只挑一項對自己有利的理由",
+      "width": 1078,
+      "height": 376,
+      "sha256": "e7a5fcbb6318ccc1e6fb851a8dff28ad20ae8c15e31b800c4e3468935c217c83",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch13-cc-by.png",
+      "source": "Chapter13.docx：word/media/image1.png",
+      "slides": [],
+      "description": "Chapter13.docx 第10題原始CC圖示：姓名標示 BY",
+      "width": 88,
+      "height": 88,
+      "sha256": "23cfe6a634225b7393a83e0ec049e80c7f18dcd7f1210b5c3ec8a9fcaa6146d6",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch13-cc-nc.png",
+      "source": "Chapter13.docx：word/media/image2.png",
+      "slides": [],
+      "description": "Chapter13.docx 第10題原始CC圖示：非商業性 NC",
+      "width": 85,
+      "height": 80,
+      "sha256": "3ccaf9cd8dcf15e3a86c76c5301be144bbd527149f7a64e342e667dccb61db1f",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch13-cc-nd.png",
+      "source": "Chapter13.docx：word/media/image3.png",
+      "slides": [],
+      "description": "Chapter13.docx 第10題原始CC圖示：禁止改作 ND",
+      "width": 78,
+      "height": 80,
+      "sha256": "41b2475a70d287314c1c1079a8137eac7970a1dc8a5bc7d3f8024bc242e8a34d",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    },
+    {
+      "path": "assets/chapters/ch13-cc-sa.png",
+      "source": "Chapter13.docx：word/media/image4.png",
+      "slides": [],
+      "description": "Chapter13.docx 第10題原始CC圖示：相同方式分享 SA",
+      "width": 80,
+      "height": 81,
+      "sha256": "b30e57b9032e8f073ae2f15efcddcfe37a1cf431d4df4364914ad0c68db19f80",
+      "use": "依使用者提供的教材使用授權，供本課程講義解說"
+    }
+  ]
+}
