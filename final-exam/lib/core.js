@@ -71,13 +71,42 @@ function generate(drill,round,history,pool) {
   }
   check(false,'請重新抽題',409);
 }
+// Formal papers and administrator trials use the same edition, drawing rule and grading.
+function drawPaper(c,history,chapters,drill=false){
+  // Keep the original edition for a round opened before the Word update.
+  const useWord=drill || !c.enabled || c.bankVersion===BANK_VERSION;
+  const source=useWord?bank:legacyRound(c)?legacyBank:oldBank;
+  const pool=source.filter(q=>chapters.includes(q.chapter));
+  if(!drill)check(pool.length>=50,'正式試卷至少需要 50 題，請多選章節。');
+  const p=generate(drill,c.round,history,pool);
+  p.bankVersion=useWord?BANK_VERSION:1;
+  if(drill)p.chapters=chapters;
+  return p;
+}
+function recordAnswers(active,f,action){
+  check(active && active.paper===f.paper,'試卷已結束，無法重交。',409);
+  check(Array.isArray(f.answers)&&f.answers.length===active.items.length&&f.answers.every(i=>Number.isInteger(i)&&i>=-1&&i<=3),'作答格式錯誤');
+  const exits=f.exits??0;
+  check(Number.isSafeInteger(exits)&&exits>=0&&exits<=1000000,'離開次數錯誤');
+  if(f.rev!==undefined)check(f.rev===active.rev,'另有分頁更新此試卷，請重新整理後作答。',409);
+  active.answers=[...f.answers];active.exits=Math.max(exits,active.exits);active.rev++;
+  if(action!=='save'){
+    active.end=current();
+    active.state=action==='submit'?'submitted':'abandoned';
+    if(action==='submit'){
+      const correct=answerKey(active).filter((k,i)=>k.correct===active.answers[i]).length;
+      active.score=active.drill?Math.round(correct*100/active.items.length):correct*2;
+    }
+  }
+}
 function drillScope(p){
   // Existing paused practices were drawn from chapters 4–13. Never redraw them.
   return {chapters:p.chapters??allChapters.slice(3),size:p.items.length};
 }
 function summary(p){
   const {paper,state,start,end,score,exits}=p;
-  return {paper,state,start,end,score,exits,...(p.drill?drillScope(p):{})};
+  return {paper,state,start,end,score,exits,...(p.drill?drillScope(p):{}),
+    ...(p.trial?{trial:true,sequence:p.sequence,chapters:p.chapters,size:p.items.length,answered:p.answers.filter(a=>a>=0).length}:{})};
 }
 function answerKey(p) {
   return p.items.map(([id,order])=>{
@@ -118,6 +147,9 @@ const authError='登入已逾時，請重新登入';
 const badLogin='帳號或密碼不正確';
 const allowedAccount=s=>studentId(s)||s==='test'||s==='admin';
 const validString=(s,n)=>typeof s==='string' && s.length>0 && s.length<=n;
+// This private object is separate from the exam controls and all student accounts.
+const trialStore='admin-trials';
+const trialActions={trialStart:'start',trialSave:'save',trialSubmit:'submit',trialAbandon:'abandon',trialHistory:'history',trialReview:'review'};
 export function createExam({read,write,roster,initialHash,setupHash,activate}) {
   check(roster && Object.keys(roster).length===49 && Object.entries(roster).every(([k,v])=>studentId(k)&&validString(v,50)) &&
     /^[a-f0-9]{32}:[a-f0-9]{64}$/.test(initialHash) && /^[a-f0-9]{64}$/.test(setupHash),'系統設定尚未完成',503);
@@ -181,6 +213,32 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
       return rotate();
     }
     check(!admin||u.password,'管理者須先修改密碼。',403);
+    if(Object.hasOwn(trialActions,action)){
+      check(admin,'僅限管理員試做',403);
+      check(f.uid===undefined||f.uid==='admin','試做不能指定學生',403);
+      const op=trialActions[action];
+      const trials=await read(trialStore);
+      const papers=trials?.data.papers??[];
+      if(op==='history')return {body:{rows:papers.map(summary).reverse(),scope:examScope(c)}};
+      if(op==='review'){
+        const p=papers.find(x=>x.paper===f.paper);
+        check(p,'找不到試做卷',404);
+        return {body:view(p)};
+      }
+      let p=papers.find(x=>x.state==='active');
+      if(op==='start'){
+        if(p)return {body:view(p)};
+        const chapters=f.chapters===undefined?examScope(c).chapters:canonicalChapters(f.chapters);
+        p=drawPaper(c,papers,chapters);
+        Object.assign(p,{trial:true,chapters,sequence:papers.length+1});
+        papers.push(p);
+      }else{
+        check(Number.isSafeInteger(f.rev),'請重新載入試做卷。',409);
+        recordAnswers(p,f,op);
+      }
+      await write(trialStore,{papers},trials?.etag);
+      return {body:op==='save'?{saved:true,rev:p.rev}:view(p)};
+    }
     const loadStudent=async id=>normalize((await read(id))?.data??blank(),c);
     if(['open','close','class','create','reset','scope'].includes(action)) {
       check(admin,'限管理者操作',403);
@@ -252,29 +310,12 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
       // Omit chapters to follow the teacher's latest scope at the moment of drawing.
       // An explicit selection is private to this practice and cannot change an exam.
       const chapters=drill && f.chapters!==undefined?canonicalChapters(f.chapters):examScope(c).chapters;
-      // A round open across a deployment must use one consistent edition for all students.
-      const useWord=drill || c.bankVersion===BANK_VERSION;
-      const source=useWord?bank:legacyRound(c)?legacyBank:oldBank;
-      const pool=source.filter(q=>chapters.includes(q.chapter));
-      const p=generate(drill,c.round,u.papers,pool);
-      p.bankVersion=useWord?BANK_VERSION:1;
-      if(drill)p.chapters=chapters;
+      const p=drawPaper(c,u.papers,chapters,drill);
       u.papers.push(p);await save();return {body:view(p)};
     }
     check(['save','submit','abandon'].includes(action),'無效操作');
-    check(active && active.paper===f.paper,'試卷已結束，無法重交。',409);
-    check(Array.isArray(f.answers)&&f.answers.length===active.items.length&&f.answers.every(i=>Number.isInteger(i)&&i>=-1&&i<=3),'作答格式錯誤');
-    const exits=f.exits??0;
-    check(Number.isSafeInteger(exits)&&exits>=0&&exits<=1000000,'離開次數錯誤');
-    if(f.rev!==undefined)check(f.rev===active.rev,'另有分頁更新此試卷，請重新整理後作答。',409);
-    active.answers=[...f.answers];active.exits=Math.max(exits,active.exits);active.rev++;
+    recordAnswers(active,f,action);
     if(action!=='save'){
-      active.end=current();
-      active.state=action==='submit'?'submitted':'abandoned';
-      if(action==='submit'){
-        const correct=answerKey(active).filter((k,i)=>k.correct===active.answers[i]).length;
-        active.score=drill?Math.round(correct*100/active.items.length):correct*2;
-      }
       // Recheck the gate at hand-in, after the potentially slow student read.
       const latest=await read('admin');
       check((latest?.data.round??0)===c.round && !!latest?.data.enabled===c.enabled,'考試開放狀態已變更，請回到考試首頁。',423);

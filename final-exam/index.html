@@ -64,6 +64,13 @@ body:has(#practicePicker[open]){overflow:hidden}
 .sheet .saved{background:var(--navy)}.up,.live-info{margin-top:14px}
 #records article,#answerSheet,#records{scroll-margin-top:12px}
 @media(max-width:730px){.paper-row>.row{width:100%}.paper-row button,.answer-filters button{font-size:14px;padding:9px}.paper-list h2,#records .hero h2{font-size:18px}.answer-filters{gap:5px}.sheet{gap:5px}.sheet button{font-size:14px}}
+.trial-entry{background:#eff8f7;border:1px solid #b8dad6;padding:18px 20px;border-radius:14px;margin:-8px 0 24px}
+.trial-entry h2{font-size:20px;margin:0 0 2px;color:#07595d}.trial-entry span{color:#375762;font-size:15px}
+.trial-room h1{margin:20px 0 12px}.trial-room .range{border-top:0;margin-bottom:16px}
+.trial-room .note{margin-bottom:16px}.trial-room small{letter-spacing:.02em}
+#trialOptions{margin-top:16px}#trialOptions button{padding:7px 12px}
+#trialCount.warn{color:#963725}.trial-room .practice-mode{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.trial-entry{padding:14px}.trial-entry button{width:100%}.trial-room .practice-mode button{font-size:14px}.trial-room .chapter-grid label{padding:8px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -78,5 +85,5 @@ body:has(#practicePicker[open]){overflow:hidden}
 <p>系統已記錄您離開考試視窗。若放棄本次考試，這份試卷將無法繼續作答，也不列入最高分。</p>
 <div class="row"><button id="stay">繼續作答</button><button class="danger" id="quit">放棄此次考試</button></div>
 </dialog>
-<script src="./exam.js?v=20261231-5"></script>
+<script src="./exam.js?v=20261231-6"></script>
 </body></html>
