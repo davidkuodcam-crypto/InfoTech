@@ -1,0 +1,7 @@
+{
+  "name":"infotech-final-115",
+  "private":true,
+  "type":"module",
+  "engines":{"node":"24.x"},
+  "dependencies":{"@vercel/blob":"latest"}
+}

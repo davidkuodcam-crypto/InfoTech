@@ -1,0 +1,215 @@
+import { createHash, pbkdf2, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+import { readFileSync } from 'node:fs';
+
+const bank = JSON.parse(readFileSync(new URL('./bank.json', import.meta.url),'utf8'));
+const byId = new Map(bank.map(q => [q.id, q]));
+if (byId.size !== 108 || !bank.every(q => q.chapter>=4 && q.chapter<=13 && q.options.length===4 && q.answer>=0 && q.answer<=3)) throw Error('Invalid question bank');
+const derive = promisify(pbkdf2);
+const current = () => Math.floor(Date.now()/1000);
+const random = () => randomBytes(32).toString('hex');
+export const digest = str => createHash('sha256').update(str).digest('hex');
+const equal = (a,b) => typeof a==='string' && typeof b==='string' && a.length===b.length && /^[a-f0-9:]+$/.test(a) && timingSafeEqual(Buffer.from(a),Buffer.from(b));
+async function hashed(pw,salt=randomBytes(16).toString('hex')) {
+  return salt+':'+(await derive(pw,Buffer.from(salt,'hex'),600000,32,'sha256')).toString('hex');
+}
+async function matches(pw,hash) { return equal(await hashed(pw,hash.split(':')[0]),hash); }
+function check(ok,msg,status=400) { if(!ok) throw Object.assign(Error(msg),{status}); }
+function shuffle(items) {
+  const a=items.slice();
+  for (let i=a.length-1;i>0;i--) {const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function generate(drill,round,history) {
+  for(let tries=0;tries<12;tries++){
+    const picked=shuffle(bank).slice(0,50);
+    const signature=digest(picked.map(q=>q.id).sort().join(','));
+    if(history.some(p=>p.drill===drill && p.signature===signature))continue;
+    const items=picked.map(q=>{
+      // A reference to a letter or an option such as "all of the above" depends on the printed order.
+      const fixed=/[A-DＡ-Ｄ]|以上|上述|前述|前兩|前三|皆是|皆非|皆對|皆錯/.test([q.question,...q.options,q.explanation].join(' '));
+      return [q.id, fixed?'0123':shuffle([0,1,2,3]).join('')];
+    });
+    return {paper:random(),drill,round,signature,items,answers:Array(50).fill(-1),state:'active',start:current(),end:null,exits:0,score:null,rev:0};
+  }
+  check(false,'請重新抽題',409);
+}
+function summary({paper,state,start,end,score,exits}){ return {paper,state,start,end,score,exits}; }
+function answerKey(p) {
+  return p.items.map(([id,order])=>{
+    const q=byId.get(id);
+    return {correct:order.indexOf(String(q.answer)),why:q.explanation};
+  });
+}
+function view(p) {
+  return {...summary(p),answers:p.answers,rev:p.rev,key:p.state==='active'?null:answerKey(p),
+    questions:p.items.map(([id,order])=>{
+      const q=byId.get(id);
+      return {title:q.question,chapter:q.chapter,options:[...order].map(i=>q.options[i]),
+        ...(q.optionImages?{optionImages:[...order].map(i=>'/icons/'+q.optionImages[i].split('/').pop())}:{})};
+    })};
+}
+function blank(){return {session:'',expires:0,failures:0,until:0,password:null,papers:[]};}
+function newAdmin(){return {...blank(),extra:{},round:0,enabled:false,closed:{}};}
+function normalize(u,c){
+  for(const p of u.papers) if(!p.drill && p.state==='active' && (!c.enabled || p.round!==c.round)){
+    p.state='closed';p.end=c.closed[p.round]||current();
+  }
+  return u;
+}
+function progress(u,drill) {
+  const all=u.papers.filter(p=>p.drill===drill);
+  const scores=all.filter(p=>p.state==='submitted').map(p=>p.score);
+  return {active:all.find(p=>p.state==='active')?.paper||'',count:scores.length,
+    best:scores.length?Math.max(...scores):null,...(drill?{total:scores.reduce((a,b)=>a+b,0)}:{scores})};
+}
+async function mapLimit(keys,fn){
+  let i=0;const rows=[];
+  await Promise.all(Array.from({length:8},async()=>{while(i<keys.length){const index=i++;rows[index]=await fn(keys[index]);}}));
+  return rows;
+}
+const studentId=s=>typeof s==='string' && /^[0-9]{10}$/.test(s);
+const authError='登入已逾時，請重新登入';
+const badLogin='帳號或密碼不正確';
+const allowedAccount=s=>studentId(s)||s==='test'||s==='admin';
+const validString=(s,n)=>typeof s==='string' && s.length>0 && s.length<=n;
+export function createExam({read,write,roster,initialHash,setupHash,activate}) {
+  check(roster && Object.keys(roster).length===49 && Object.entries(roster).every(([k,v])=>studentId(k)&&validString(v,50)) &&
+    /^[a-f0-9]{32}:[a-f0-9]{64}$/.test(initialHash) && /^[a-f0-9]{64}$/.test(setupHash),'系統設定尚未完成',503);
+  async function once(f,cookie) {
+    const action=f?.action;
+    check(typeof action==='string','缺少操作項目');
+    const login=action==='login';
+    const [who,token]=cookie.split('.');
+    const uid=login && typeof f.uid==='string'?f.uid.trim():who;
+    check(allowedAccount(uid) && (login||/^[a-f0-9]{64}$/.test(token)),login?badLogin:'請重新登入',401);
+    const admin=uid==='admin';
+    const control=await read('admin');
+    const c=control?.data??newAdmin();
+    const names={...roster,...(c.names||{}),...c.extra,admin:'課程管理員',test:'測試學生'};
+    if(!Object.hasOwn(names,uid)) {
+      if(login && validString(f.password,100))await matches(f.password,initialHash);
+      check(false,badLogin,401);
+    }
+    const record=admin?control:await read(uid);
+    const u=admin?c:normalize(record?.data??blank(),c);
+    const save=()=>write(uid,u,record?.etag);
+    const profile=(id,user)=>({uid:id,name:!admin&&studentId(id)&&!user.password?'考生':names[id],enabled:c.enabled,initial:!user.password,...progress(user,false)});
+    const self=()=>({...profile(uid,u),...(!admin?{drill:progress(u,true)}:{})});
+    async function rotate(){
+      const session=random();
+      Object.assign(u,{session:digest(session),expires:current()+21600,failures:0,until:0});
+      await save();
+      return {body:self(),cookie:uid+'.'+session};
+    }
+    if(login) {
+      check(validString(f.password,100),badLogin,401);
+      if(admin && !u.password){
+        check(validString(f.setup,120) && equal(digest(f.setup),setupHash),'管理者首次登入請使用私人啟用碼。',403);
+      }
+      check(u.until<=current(),'密碼連續錯誤，請稍後再試。',429);
+      if(!await matches(f.password,u.password||initialHash)){
+        if(++u.failures>=5){u.failures=0;u.until=current()+300;}
+        await save();
+        check(false,badLogin,401);
+      }
+      if(admin && !u.password && activate && !c.names){
+        const names=activate(f.setup);
+        check(Object.keys(names).length===49 && Object.keys(roster).every(id=>validString(names[id],50)),'請核對名單設定。',503);
+        c.names=names;
+      }
+      return rotate();
+    }
+    check(u.expires>current() && equal(digest(token),u.session),authError,401);
+    if(action==='me')return {body:self()};
+    if(action==='logout'){
+      check(!progress(u,false).active,'請先交卷或放棄本次考試，才能登出。',409);
+      u.session='';u.expires=0;await save();
+      return {body:{},cookie:''};
+    }
+    if(action==='password'){
+      check(validString(f.password,100)&&await matches(f.password,u.password||initialHash),'目前密碼錯誤');
+      check(validString(f.new,100)&&f.new.trim().length>=8&&Buffer.byteLength(f.new)<=72&&f.new!==f.password&&
+        !await matches(f.new,initialHash),'請使用不同於目前及預設密碼的新密碼，至少 8 字，最多 72 位元組。');
+      u.password=await hashed(f.new);
+      return rotate();
+    }
+    check(!admin||u.password,'管理者須先修改密碼。',403);
+    const loadStudent=async id=>normalize((await read(id))?.data??blank(),c);
+    if(['open','close','class','create','reset'].includes(action)) {
+      check(admin,'限管理者操作',403);
+      if(action==='open'||action==='close'){
+        const enabled=action==='open';
+        if(enabled!==c.enabled){
+          if(enabled)c.round++;
+          else c.closed[c.round]=current();
+          c.enabled=enabled;await save();
+        }
+        return {body:{enabled}};
+      }
+      if(action==='create'){
+        check(studentId(f.uid)&&validString(f.name,50)&&f.name.trim(),'請輸入 10 位數學號與姓名。');
+        check(!Object.hasOwn(names,f.uid),'帳號已存在',409);
+        c.extra[f.uid]=f.name.trim();await save();
+        return {body:{created:true}};
+      }
+      if(action==='reset'){
+        check((studentId(f.uid)||f.uid==='test')&&Object.hasOwn(names,f.uid),'找不到學生。',404);
+        const old=await read(f.uid);
+        if(old)await write(f.uid,{...old.data,session:'',expires:0,failures:0,until:0,password:null},old.etag);
+        return {body:{reset:true}};
+      }
+      const rows=await mapLimit(Object.keys(names).filter(studentId),async id=>profile(id,await loadStudent(id)));
+      return {body:{enabled:c.enabled,rows,practice:profile('test',await loadStudent('test'))}};
+    }
+    const id=f.uid||uid;
+    check(id!=='admin' && (id===uid || (admin&&allowedAccount(id)&&Object.hasOwn(names,id))),'無權查看',403);
+    check(f.drill===undefined || typeof f.drill==='boolean','試卷類型錯誤');
+    const drill=!!f.drill;
+    if(drill){
+      check(!admin,'僅限本人查看練習',403);
+      check(!c.enabled,'正式考試期間暫停練習',423);
+    }
+    if(action==='history'||action==='review'){
+      check(admin||!c.enabled,'正式考試期間暫停查閱紀錄',423);
+      const list=(admin?await loadStudent(id):u).papers.filter(p=>p.drill===drill);
+      if(action==='history')return {body:{rows:list.map(summary).reverse()}};
+      const p=list.find(x=>x.paper===f.paper);
+      check(p,'找不到試卷',404);
+      check(admin||p.state!=='active','請繼續作答',409);
+      return {body:view(p)};
+    }
+    check(!admin,'請以學生身分應試',403);
+    check(drill||c.enabled,'考試已關閉，未交卷的試卷不計分。',423);
+    const active=u.papers.find(p=>p.drill===drill&&p.state==='active');
+    if(action==='start'){
+      if(active)return {body:view(active)};
+      const p=generate(drill,c.round,u.papers);
+      u.papers.push(p);await save();return {body:view(p)};
+    }
+    check(['save','submit','abandon'].includes(action),'無效操作');
+    check(active && active.paper===f.paper,'試卷已結束，無法重交。',409);
+    check(Array.isArray(f.answers)&&f.answers.length===50&&f.answers.every(i=>Number.isInteger(i)&&i>=-1&&i<=3),'作答格式錯誤');
+    const exits=f.exits??0;
+    check(Number.isSafeInteger(exits)&&exits>=0&&exits<=1000000,'離開次數錯誤');
+    if(f.rev!==undefined)check(f.rev===active.rev,'另有分頁更新此試卷，請重新整理後作答。',409);
+    active.answers=[...f.answers];active.exits=Math.max(exits,active.exits);active.rev++;
+    if(action!=='save'){
+      active.end=current();
+      active.state=action==='submit'?'submitted':'abandoned';
+      if(action==='submit')active.score=answerKey(active).reduce((s,k,i)=>s+(k.correct===active.answers[i]?2:0),0);
+      // Recheck the gate at hand-in, after the potentially slow student read.
+      const latest=await read('admin');
+      check((latest?.data.round??0)===c.round && !!latest?.data.enabled===c.enabled,'考試開放狀態已變更，請回到考試首頁。',423);
+    }
+    await save();
+    return {body:action==='save'?{saved:true,rev:active.rev}:view(active)};
+  }
+  return async function run(form,cookie=''){
+    for(let i=0;i<5;i++){
+      try{return await once(form,cookie);}
+      catch(err){if(!err.conflict)throw err;await new Promise(done=>setTimeout(done,25+randomInt(75)));}
+    }
+    check(false,'資料正在更新，請稍後再試。',409);
+  };
+}
