@@ -1,5 +1,5 @@
 'use strict';
-if(location.hostname==='davidkuodcam-crypto.github.io')location.replace('https://infotech-final-115.vercel.app/');
+if(location.hostname==='davidkuodcam-crypto.github.io')location.replace('https://infotech-final-115-jet.vercel.app/');
 let setupCode = new URLSearchParams(location.hash.slice(1)).get('setup') || '';
 if (setupCode) history.replaceState(null, '', location.pathname+location.search);
 const $=s=>document.getElementById(s),app=$('app'),letter='ABCD';
