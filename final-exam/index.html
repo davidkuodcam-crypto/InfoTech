@@ -50,6 +50,20 @@ body:has(#practicePicker[open]){overflow:hidden}
 @media(max-width:480px){.modes .practice-mode button{padding:8px 2px;font-size:14px}#practicePicker button{font-size:14px;padding:8px 10px}#practicePicker .picker-actions>.row{width:100%}#practiceApply{flex:1}#practiceChapters label{font-size:14px;gap:6px;padding:8px}#practicePicker .row{gap:5px}}
 @media(max-width:840px){.modes{display:block}.modes .row{gap:6px}.modes button{font-size:15px;padding:10px}.gate{gap:5%}.grid div{padding-left:13%}.brand{font-size:16px}.brand small{font-size:10px}}
 @media(max-width:730px){.gate{display:block;max-width:500px;margin:0 auto}.gate section{padding:22px}.intro h1{font-size:clamp(32px,9vw,43px);margin:8px 0}.intro p,.intro .rules{font-size:15px;line-height:1.65}.intro small{font-size:13px}.grid{margin:15px 0;padding:12px 0}.grid b{font-size:25px}.gate h2{font-size:22px;margin-bottom:14px}.map{grid-template-columns:repeat(5,1fr)}main{padding-top:22px}nav{font-size:14px;min-height:66px;gap:6px}.brand{gap:8px;font-size:15px}.brand svg{width:34px;height:34px}.brand small{font-size:9px}.row{gap:9px}#user{width:100%;order:3;font-size:14px}button{padding:10px 12px}#roster td,#roster th{padding:8px 5px}#roster td button{max-width:127px}#roster tr>:first-child{white-space:normal}article h2{font-size:19px}.opt{padding:10px;gap:9px;font-size:16px}.opt b{width:27px;line-height:27px}#saved{font-size:14px}.control{padding:16px}}
+.all-papers{display:block;color:#086269;font-weight:750}
+#roster td button{width:100%}
+.paper-list h1{margin:24px 0 10px}.paper-list h1,#records .hero h1,.reset-row span{overflow-wrap:anywhere}
+.paper-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);padding:18px 0}
+.paper-row strong{font-size:18px}.paper-row .muted{font-size:14px;margin:3px 0}
+.paper-row b{color:var(--accent)}.reset-row{border-top:1px solid var(--line);padding-top:20px}
+.answer-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.answer-filters button[aria-pressed=true]{background:var(--navy);color:#fff}
+.sheet button{line-height:1.45;border:1px solid transparent}.sheet .blank{background:var(--paper);color:var(--muted);border-color:var(--line)}
+.sheet .wrong{color:#922e1d;background:#fff0ec;border-color:#d79484}
+.sheet .right{color:#07594d;background:#e8f7f1;border-color:#86b6ac}
+.sheet .saved{background:var(--navy)}.up,.live-info{margin-top:14px}
+#records article,#answerSheet,#records{scroll-margin-top:12px}
+@media(max-width:730px){.paper-row>.row{width:100%}.paper-row button,.answer-filters button{font-size:14px;padding:9px}.paper-list h2,#records .hero h2{font-size:18px}.answer-filters{gap:5px}.sheet{gap:5px}.sheet button{font-size:14px}}
 </style>
 </head>
 <body>
@@ -64,5 +78,5 @@ body:has(#practicePicker[open]){overflow:hidden}
 <p>系統已記錄您離開考試視窗。若放棄本次考試，這份試卷將無法繼續作答，也不列入最高分。</p>
 <div class="row"><button id="stay">繼續作答</button><button class="danger" id="quit">放棄此次考試</button></div>
 </dialog>
-<script src="./exam.js?v=20261231-4"></script>
+<script src="./exam.js?v=20261231-5"></script>
 </body></html>

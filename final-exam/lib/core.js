@@ -139,7 +139,8 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
     const record=admin?control:await read(uid);
     const u=admin?c:normalize(record?.data??blank(),c);
     const save=()=>write(uid,u,record?.etag);
-    const profile=(id,user)=>({uid:id,name:!admin&&studentId(id)&&!user.password?'考生':names[id],enabled:c.enabled,initial:!user.password,...progress(user,false)});
+    const profile=(id,user)=>({uid:id,name:!admin&&studentId(id)&&!user.password?'考生':names[id],enabled:c.enabled,initial:!user.password,
+      ...progress(user,false),...(admin&&id!=='admin'?{paperCount:user.papers.filter(p=>p.drill===false).length}:{})});
     const self=()=>({...profile(uid,u),scope:examScope(c),...(!admin?{drill:progress(u,true)}:{})});
     async function rotate(){
       const session=random();
@@ -230,7 +231,14 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
     if(action==='history'||action==='review'){
       check(admin||!c.enabled,'正式考試期間暫停查閱紀錄',423);
       const list=(admin?await loadStudent(id):u).papers.filter(p=>p.drill===drill);
-      if(action==='history')return {body:{rows:list.map(summary).reverse()}};
+      if(action==='history'){
+        let submitted=0;
+        const rows=list.map((p,i)=>admin?{
+          ...summary(p),sequence:i+1,submission:p.state==='submitted'?++submitted:null,
+          size:p.items.length,answered:p.answers.filter(a=>a>=0).length
+        }:summary(p));
+        return {body:{rows:rows.reverse()}};
+      }
       const p=list.find(x=>x.paper===f.paper);
       check(p,'找不到試卷',404);
       check(admin||p.state!=='active','請繼續作答',409);
