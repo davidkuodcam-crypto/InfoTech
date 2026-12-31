@@ -476,7 +476,7 @@ function review(p,u,drill=false){
  const short=drill&&p.questions.length<questionsPerPaper;
  const range=drill?'　·　'+esc(chapterText(p.chapters)):'';
  show('<section class="hero"><small>'+(drill?'平時練習':'正式考試')+'　·　'+esc(u.name)+'　 /　 '+esc(u.uid)+range+'</small><h1>'+(p.score==null?(p.state==='active'?'作答中':p.state==='closed'?'老師關閉・不計分':'已放棄'):p.score+' 分　・　答對 '+correct+' / '+p.questions.length+' 題')+'</h1>'+(short?'<p>按答對比例換算為百分制，四捨五入至整數。</p>':'')+'<p>離開視窗 '+p.exits+' 次　・　試卷 '+p.paper.slice(0,8)+'</p><button class="gold" id="back">返回'+(me.uid==='admin'?'成績管理':'考試首頁')+'</button></section>'+
- p.questions.map((q,i)=>{let k=p.key?.[i],a=p.answers[i];return '<article>'+question(q,i,a,p.questions.length,k)+'<div class="note"><b>作答 '+(letter[a]??'未答')+(k?'　正解 '+letter[k.correct]+'　'+(short?(a===k.correct?'✓ 答對':a<0?'未答':'答錯'):(a===k.correct?'✓ 2 分':'0 分')):'')+'</b>'+(k?'<p>'+esc(k.why)+'</p>':'')+'</div></article>'}).join('')+'<button id="bottom">返回</button>');
+ p.questions.map((q,i)=>{let k=p.key?.[i],a=p.answers[i];return '<article>'+question(q,i,a,p.questions.length,k)+'<div class="note"><b>作答 '+(letter[a]??'未答')+(k?'　正解 '+letter[k.correct]+'　'+(short?(a===k.correct?'✓ 答對':a<0?'未答':'答錯'):(a===k.correct?'✓ 2 分':'0 分')):'')+'</b>'+(k?.why?'<p>'+esc(k.why)+'</p>':'')+'</div></article>'}).join('')+'<button id="bottom">返回</button>');
  click('back',async()=>{await dashboard();if(me.uid==='admin')await historyList(u)});click('bottom',()=>$('back').click())
 }
 run(async()=>{try{me=await api('me');await dashboard()}catch(e){if(!me&&!e.message.includes('重新登入')){show('<section>暫時無法確認登入狀態，請重新整理。</section>');throw e}if(me)throw e}})()
