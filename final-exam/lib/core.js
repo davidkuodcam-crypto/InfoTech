@@ -1,16 +1,23 @@
 import { createHash, pbkdf2, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
+import previousItems from './previous.js';
 
 const bank = JSON.parse(readFileSync(new URL('./bank.json', import.meta.url),'utf8'));
 const byId = new Map(bank.map(q => [q.id, q]));
+// The Word answer keys apply to newly drawn papers. Older records have no version tag.
+const BANK_VERSION=2;
+const oldById=new Map(bank.map(({fixedOrder,...q})=>[q.id,q]));
+for(const q of previousItems)oldById.set(q.id,q);
+const oldBank=[...oldById.values()];
+function questionsFor(p){return p.bankVersion===BANK_VERSION?byId:oldById;}
 const allChapters=Array.from({length:13},(_,i)=>i+1);
 const catalog=allChapters.map(chapter=>{
   const rows=bank.filter(q=>q.chapter===chapter);
   return {chapter,title:rows[0]?.title,count:rows.length};
 });
 // Only an official round opened before chapter selection existed uses the old pool.
-const legacyBank=bank.filter(q=>q.chapter>=4 && !q.revised);
+const legacyBank=oldBank.filter(q=>q.chapter>=4 && !q.revised);
 if (byId.size!==156 || bank.length!==156 || legacyBank.length!==108 ||
     !catalog.every(ch=>ch.count===12 && ch.title) ||
     !bank.every(q=>q.options.length===4 && new Set(q.options).size===4 && Number.isInteger(q.answer) && q.answer>=0 && q.answer<=3)) throw Error('Invalid question bank');
@@ -57,7 +64,7 @@ function generate(drill,round,history,pool) {
     if(pool.length>picked.length && history.some(p=>p.drill===drill && p.signature===signature))continue;
     const items=picked.map(q=>{
       // A reference to a letter or an option such as "all of the above" depends on the printed order.
-      const fixed=/[A-DＡ-Ｄ]|以上|上述|前述|前兩|前三|皆是|皆非|皆對|皆錯/.test([q.question,...q.options,q.explanation].join(' '));
+      const fixed=q.fixedOrder===true || /[A-DＡ-Ｄ]|以上|上述|前述|前兩|前三|皆是|皆非|皆對|皆錯/.test([q.question,...q.options,q.explanation].join(' '));
       return [q.id, fixed?'0123':shuffle([0,1,2,3]).join('')];
     });
     return {paper:random(),drill,round,signature,items,answers:Array(items.length).fill(-1),state:'active',start:current(),end:null,exits:0,score:null,rev:0};
@@ -74,14 +81,14 @@ function summary(p){
 }
 function answerKey(p) {
   return p.items.map(([id,order])=>{
-    const q=byId.get(id);
+    const q=questionsFor(p).get(id);
     return {correct:order.indexOf(String(q.answer)),why:q.explanation};
   });
 }
 function view(p) {
   return {...summary(p),answers:p.answers,rev:p.rev,key:p.state==='active'?null:answerKey(p),
     questions:p.items.map(([id,order])=>{
-      const q=byId.get(id);
+      const q=questionsFor(p).get(id);
       return {title:q.question,chapter:q.chapter,options:[...order].map(i=>q.options[i]),
         ...(q.optionImages?{optionImages:[...order].map(i=>'/icons/'+q.optionImages[i].split('/').pop())}:{})};
     })};
@@ -191,7 +198,7 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
             '考試範圍已變動，請重新整理並確認已儲存的範圍。',409);
         }
         if(enabled!==c.enabled){
-          if(enabled){c.chapters=examScope(c).chapters;c.round++;}
+          if(enabled){c.chapters=examScope(c).chapters;c.bankVersion=BANK_VERSION;c.round++;}
           else c.closed[c.round]=current();
           c.enabled=enabled;await save();
         }
@@ -237,8 +244,12 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
       // Omit chapters to follow the teacher's latest scope at the moment of drawing.
       // An explicit selection is private to this practice and cannot change an exam.
       const chapters=drill && f.chapters!==undefined?canonicalChapters(f.chapters):examScope(c).chapters;
-      const pool=drill?bank.filter(q=>chapters.includes(q.chapter)):legacyRound(c)?legacyBank:poolFor(chapters);
+      // A round open across a deployment must use one consistent edition for all students.
+      const useWord=drill || c.bankVersion===BANK_VERSION;
+      const source=useWord?bank:legacyRound(c)?legacyBank:oldBank;
+      const pool=source.filter(q=>chapters.includes(q.chapter));
       const p=generate(drill,c.round,u.papers,pool);
+      p.bankVersion=useWord?BANK_VERSION:1;
       if(drill)p.chapters=chapters;
       u.papers.push(p);await save();return {body:view(p)};
     }
