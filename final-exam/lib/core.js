@@ -4,7 +4,36 @@ import { readFileSync } from 'node:fs';
 
 const bank = JSON.parse(readFileSync(new URL('./bank.json', import.meta.url),'utf8'));
 const byId = new Map(bank.map(q => [q.id, q]));
-if (byId.size !== 108 || !bank.every(q => q.chapter>=4 && q.chapter<=13 && q.options.length===4 && q.answer>=0 && q.answer<=3)) throw Error('Invalid question bank');
+const allChapters=Array.from({length:13},(_,i)=>i+1);
+const catalog=allChapters.map(chapter=>{
+  const rows=bank.filter(q=>q.chapter===chapter);
+  return {chapter,title:rows[0]?.title,count:rows.length};
+});
+// Preserve the original practice pool and question IDs referenced in old attempts.
+const practiceBank=bank.filter(q=>q.chapter>=4 && !q.revised);
+if (byId.size!==156 || bank.length!==156 || practiceBank.length!==108 ||
+    !catalog.every(ch=>ch.count===12 && ch.title) ||
+    !bank.every(q=>q.options.length===4 && new Set(q.options).size===4 && Number.isInteger(q.answer) && q.answer>=0 && q.answer<=3)) throw Error('Invalid question bank');
+
+function canonicalChapters(list){
+  check(Array.isArray(list) && list.length>0 && list.length<=13 &&
+    list.every(n=>Number.isInteger(n) && allChapters.includes(n)) &&
+    new Set(list).size===list.length,'請勾選有效且不重複的章節。');
+  return [...list].sort((a,b)=>a-b);
+}
+function poolFor(chapters){
+  const pool=bank.filter(q=>chapters.includes(q.chapter));
+  check(pool.length>=50,'目前共 '+pool.length+' 題，還差 '+(50-pool.length)+' 題。請至少選 5 章。');
+  return pool;
+}
+// A round already in progress at the time of the upgrade keeps the legacy pool.
+function legacyRound(c){return c.enabled && c.chapters===undefined;}
+export function examScope(c={}){
+  const legacy=legacyRound(c);
+  const chapters=legacy?allChapters.slice(3):canonicalChapters(c.chapters??allChapters);
+  return {chapters,pool:legacy?practiceBank.length:poolFor(chapters).length,practiceCount:practiceBank.length,
+    catalog:legacy?catalog.map(ch=>({...ch,count:practiceBank.filter(q=>q.chapter===ch.chapter).length})):catalog};
+}
 const derive = promisify(pbkdf2);
 const current = () => Math.floor(Date.now()/1000);
 const random = () => randomBytes(32).toString('hex');
@@ -20,9 +49,9 @@ function shuffle(items) {
   for (let i=a.length-1;i>0;i--) {const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
-function generate(drill,round,history) {
+function generate(drill,round,history,pool) {
   for(let tries=0;tries<12;tries++){
-    const picked=shuffle(bank).slice(0,50);
+    const picked=shuffle(pool).slice(0,50);
     const signature=digest(picked.map(q=>q.id).sort().join(','));
     if(history.some(p=>p.drill===drill && p.signature===signature))continue;
     const items=picked.map(q=>{
@@ -95,7 +124,7 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
     const u=admin?c:normalize(record?.data??blank(),c);
     const save=()=>write(uid,u,record?.etag);
     const profile=(id,user)=>({uid:id,name:!admin&&studentId(id)&&!user.password?'考生':names[id],enabled:c.enabled,initial:!user.password,...progress(user,false)});
-    const self=()=>({...profile(uid,u),...(!admin?{drill:progress(u,true)}:{})});
+    const self=()=>({...profile(uid,u),scope:examScope(c),...(!admin?{drill:progress(u,true)}:{})});
     async function rotate(){
       const session=random();
       Object.assign(u,{session:digest(session),expires:current()+21600,failures:0,until:0});
@@ -136,16 +165,28 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
     }
     check(!admin||u.password,'管理者須先修改密碼。',403);
     const loadStudent=async id=>normalize((await read(id))?.data??blank(),c);
-    if(['open','close','class','create','reset'].includes(action)) {
+    if(['open','close','class','create','reset','scope'].includes(action)) {
       check(admin,'限管理者操作',403);
+      if(action==='scope'){
+        check(!c.enabled,'正式考試開放中，請在關閉後再修改範圍。',409);
+        const chapters=canonicalChapters(f.chapters);
+        poolFor(chapters);
+        c.chapters=chapters;
+        await save();
+        return {body:{enabled:false,scope:examScope(c)}};
+      }
       if(action==='open'||action==='close'){
         const enabled=action==='open';
+        if(enabled && f.chapters!==undefined){
+          check(canonicalChapters(f.chapters).join()===examScope(c).chapters.join(),
+            '考試範圍已變動，請重新整理並確認已儲存的範圍。',409);
+        }
         if(enabled!==c.enabled){
-          if(enabled)c.round++;
+          if(enabled){c.chapters=examScope(c).chapters;c.round++;}
           else c.closed[c.round]=current();
           c.enabled=enabled;await save();
         }
-        return {body:{enabled}};
+        return {body:{enabled,scope:examScope(c)}};
       }
       if(action==='create'){
         check(studentId(f.uid)&&validString(f.name,50)&&f.name.trim(),'請輸入 10 位數學號與姓名。');
@@ -160,7 +201,7 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
         return {body:{reset:true}};
       }
       const rows=await mapLimit(Object.keys(names).filter(studentId),async id=>profile(id,await loadStudent(id)));
-      return {body:{enabled:c.enabled,rows,practice:profile('test',await loadStudent('test'))}};
+      return {body:{enabled:c.enabled,scope:examScope(c),rows,practice:profile('test',await loadStudent('test'))}};
     }
     const id=f.uid||uid;
     check(id!=='admin' && (id===uid || (admin&&allowedAccount(id)&&Object.hasOwn(names,id))),'無權查看',403);
@@ -184,7 +225,8 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
     const active=u.papers.find(p=>p.drill===drill&&p.state==='active');
     if(action==='start'){
       if(active)return {body:view(active)};
-      const p=generate(drill,c.round,u.papers);
+      const pool=drill||legacyRound(c)?practiceBank:poolFor(examScope(c).chapters);
+      const p=generate(drill,c.round,u.papers,pool);
       u.papers.push(p);await save();return {body:view(p)};
     }
     check(['save','submit','abandon'].includes(action),'無效操作');

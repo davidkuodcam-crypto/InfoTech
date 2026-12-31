@@ -1,4 +1,4 @@
-import {createExam} from './core.js';
+import {createExam,examScope} from './core.js';
 export function api({read,write,roster,initialHash,setupHash,activate}) {
   const run=createExam({read,write,roster,initialHash,setupHash,activate});
   return async function(req,res) {
@@ -11,7 +11,7 @@ export function api({read,write,roster,initialHash,setupHash,activate}) {
         // The public lecture page only needs the open / closed flag.
         res.setHeader('Access-Control-Allow-Origin','https://davidkuodcam-crypto.github.io');
         const c=await read('admin');
-        return send(200,{ready:true,questions:108,enabled:!!c?.data.enabled});
+        return send(200,{ready:true,questions:examScope(c?.data??{}).pool,enabled:!!c?.data.enabled});
       }
       if(req.method!=='POST')return send(405,{detail:'請使用考試主頁。'});
       if(req.headers['x-exam']!=='1'||!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))return send(403,{detail:'請從考試入口操作。'});
