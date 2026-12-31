@@ -9,9 +9,9 @@ const catalog=allChapters.map(chapter=>{
   const rows=bank.filter(q=>q.chapter===chapter);
   return {chapter,title:rows[0]?.title,count:rows.length};
 });
-// Preserve the original practice pool and question IDs referenced in old attempts.
-const practiceBank=bank.filter(q=>q.chapter>=4 && !q.revised);
-if (byId.size!==156 || bank.length!==156 || practiceBank.length!==108 ||
+// Only an official round opened before chapter selection existed uses the old pool.
+const legacyBank=bank.filter(q=>q.chapter>=4 && !q.revised);
+if (byId.size!==156 || bank.length!==156 || legacyBank.length!==108 ||
     !catalog.every(ch=>ch.count===12 && ch.title) ||
     !bank.every(q=>q.options.length===4 && new Set(q.options).size===4 && Number.isInteger(q.answer) && q.answer>=0 && q.answer<=3)) throw Error('Invalid question bank');
 
@@ -31,8 +31,8 @@ function legacyRound(c){return c.enabled && c.chapters===undefined;}
 export function examScope(c={}){
   const legacy=legacyRound(c);
   const chapters=legacy?allChapters.slice(3):canonicalChapters(c.chapters??allChapters);
-  return {chapters,pool:legacy?practiceBank.length:poolFor(chapters).length,practiceCount:practiceBank.length,
-    catalog:legacy?catalog.map(ch=>({...ch,count:practiceBank.filter(q=>q.chapter===ch.chapter).length})):catalog};
+  return {chapters,pool:legacy?legacyBank.length:poolFor(chapters).length,practiceCount:bank.length,
+    catalog:legacy?catalog.map(ch=>({...ch,count:legacyBank.filter(q=>q.chapter===ch.chapter).length})):catalog};
 }
 const derive = promisify(pbkdf2);
 const current = () => Math.floor(Date.now()/1000);
@@ -53,17 +53,25 @@ function generate(drill,round,history,pool) {
   for(let tries=0;tries<12;tries++){
     const picked=shuffle(pool).slice(0,50);
     const signature=digest(picked.map(q=>q.id).sort().join(','));
-    if(history.some(p=>p.drill===drill && p.signature===signature))continue;
+    // When a practice set fits on one paper every attempt contains the same IDs.
+    if(pool.length>picked.length && history.some(p=>p.drill===drill && p.signature===signature))continue;
     const items=picked.map(q=>{
       // A reference to a letter or an option such as "all of the above" depends on the printed order.
       const fixed=/[A-DＡ-Ｄ]|以上|上述|前述|前兩|前三|皆是|皆非|皆對|皆錯/.test([q.question,...q.options,q.explanation].join(' '));
       return [q.id, fixed?'0123':shuffle([0,1,2,3]).join('')];
     });
-    return {paper:random(),drill,round,signature,items,answers:Array(50).fill(-1),state:'active',start:current(),end:null,exits:0,score:null,rev:0};
+    return {paper:random(),drill,round,signature,items,answers:Array(items.length).fill(-1),state:'active',start:current(),end:null,exits:0,score:null,rev:0};
   }
   check(false,'請重新抽題',409);
 }
-function summary({paper,state,start,end,score,exits}){ return {paper,state,start,end,score,exits}; }
+function drillScope(p){
+  // Existing paused practices were drawn from chapters 4–13. Never redraw them.
+  return {chapters:p.chapters??allChapters.slice(3),size:p.items.length};
+}
+function summary(p){
+  const {paper,state,start,end,score,exits}=p;
+  return {paper,state,start,end,score,exits,...(p.drill?drillScope(p):{})};
+}
 function answerKey(p) {
   return p.items.map(([id,order])=>{
     const q=byId.get(id);
@@ -89,7 +97,8 @@ function normalize(u,c){
 function progress(u,drill) {
   const all=u.papers.filter(p=>p.drill===drill);
   const scores=all.filter(p=>p.state==='submitted').map(p=>p.score);
-  return {active:all.find(p=>p.state==='active')?.paper||'',count:scores.length,
+  const active=all.find(p=>p.state==='active');
+  return {active:active?.paper||'',...(drill && active?{activeScope:drillScope(active)}:{}),count:scores.length,
     best:scores.length?Math.max(...scores):null,...(drill?{total:scores.reduce((a,b)=>a+b,0)}:{scores})};
 }
 async function mapLimit(keys,fn){
@@ -225,13 +234,17 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
     const active=u.papers.find(p=>p.drill===drill&&p.state==='active');
     if(action==='start'){
       if(active)return {body:view(active)};
-      const pool=drill||legacyRound(c)?practiceBank:poolFor(examScope(c).chapters);
+      // Omit chapters to follow the teacher's latest scope at the moment of drawing.
+      // An explicit selection is private to this practice and cannot change an exam.
+      const chapters=drill && f.chapters!==undefined?canonicalChapters(f.chapters):examScope(c).chapters;
+      const pool=drill?bank.filter(q=>chapters.includes(q.chapter)):legacyRound(c)?legacyBank:poolFor(chapters);
       const p=generate(drill,c.round,u.papers,pool);
+      if(drill)p.chapters=chapters;
       u.papers.push(p);await save();return {body:view(p)};
     }
     check(['save','submit','abandon'].includes(action),'無效操作');
     check(active && active.paper===f.paper,'試卷已結束，無法重交。',409);
-    check(Array.isArray(f.answers)&&f.answers.length===50&&f.answers.every(i=>Number.isInteger(i)&&i>=-1&&i<=3),'作答格式錯誤');
+    check(Array.isArray(f.answers)&&f.answers.length===active.items.length&&f.answers.every(i=>Number.isInteger(i)&&i>=-1&&i<=3),'作答格式錯誤');
     const exits=f.exits??0;
     check(Number.isSafeInteger(exits)&&exits>=0&&exits<=1000000,'離開次數錯誤');
     if(f.rev!==undefined)check(f.rev===active.rev,'另有分頁更新此試卷，請重新整理後作答。',409);
@@ -239,7 +252,10 @@ export function createExam({read,write,roster,initialHash,setupHash,activate}) {
     if(action!=='save'){
       active.end=current();
       active.state=action==='submit'?'submitted':'abandoned';
-      if(action==='submit')active.score=answerKey(active).reduce((s,k,i)=>s+(k.correct===active.answers[i]?2:0),0);
+      if(action==='submit'){
+        const correct=answerKey(active).filter((k,i)=>k.correct===active.answers[i]).length;
+        active.score=drill?Math.round(correct*100/active.items.length):correct*2;
+      }
       // Recheck the gate at hand-in, after the potentially slow student read.
       const latest=await read('admin');
       check((latest?.data.round??0)===c.round && !!latest?.data.enabled===c.enabled,'考試開放狀態已變更，請回到考試首頁。',423);

@@ -19,15 +19,35 @@ progress{width:100%;accent-color:var(--accent);height:10px;margin:12px 0}article
 .scope{border-bottom:1px solid var(--line);margin-bottom:24px;padding-bottom:22px}
 .scope h2{margin:0}.scope button{padding:8px 14px}
 #scopeHint{font-size:15px}.warn{color:#963725;font-weight:650}
-#chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px;margin:14px 0 16px;border:0;padding:0;min-width:0}
-#chapters label{display:flex;align-items:center;gap:8px;line-height:1.4;padding:10px;border:1px solid var(--line);border-radius:10px}
-#chapters:enabled label,#chapters input:enabled{cursor:pointer}
-#chapters label:has(:checked){background:#eef8f7;border-color:#98c4c3}
-#chapters:enabled label:hover{border-color:var(--accent)}
-#chapters input{width:18px;height:18px;margin:0;flex-shrink:0;accent-color:var(--accent)}
-#chapters span{color:var(--muted);font-size:13px;white-space:nowrap}
-#chapters span:last-child{margin-left:auto}
-#chapters:disabled label:not(:has(:checked)){color:var(--muted);background:var(--paper)}
+.chapter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px;margin:14px 0 16px;border:0;padding:0;min-width:0}
+.chapter-grid label{display:flex;align-items:center;gap:8px;line-height:1.4;padding:10px;border:1px solid var(--line);border-radius:10px}
+.chapter-grid:enabled label,.chapter-grid input:enabled{cursor:pointer}
+.chapter-grid label:has(:checked){background:#eef8f7;border-color:#98c4c3}
+.chapter-grid:enabled label:hover{border-color:var(--accent)}
+.chapter-grid input{width:18px;height:18px;margin:0;flex-shrink:0;accent-color:var(--accent)}
+.chapter-grid span{color:var(--muted);font-size:13px;white-space:nowrap}
+.chapter-grid span:last-child{margin-left:auto}
+.chapter-grid:disabled label:not(:has(:checked)){color:var(--muted);background:var(--paper)}
+.practice-mode{display:grid;grid-template-columns:1.2fr 1fr;gap:4px;border-radius:12px;background:var(--paper);padding:4px;border:1px solid var(--line)}
+.practice-mode button{color:var(--muted);background:transparent;padding:9px 4px;min-height:44px}
+.practice-mode button[aria-pressed=true]{background:var(--accent);color:white}
+.practice-mode button[aria-pressed=true]::before{content:"✓ ";font-weight:800}
+.practice-mode+.range{border-top:0;padding:10px 0;margin:0 0 12px}
+#practiceHint:empty{display:none}
+#practicePicker{width:min(795px,94%);max-height:92vh;max-height:92dvh;padding:clamp(14px,3vw,26px)}
+#practicePicker[open]{display:grid;grid-template-rows:auto minmax(96px,1fr) auto;gap:14px}
+#practicePicker::backdrop{background:#0a283caa}
+#practicePicker h2{margin-bottom:4px}
+#practicePicker p{font-size:15px;margin-bottom:12px}
+#practicePicker button{padding:8px 12px;min-height:44px}
+#practicePicker .row{gap:8px}
+#practiceChapters{overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr))}
+#practiceChapters label{min-height:48px;cursor:pointer}
+#practiceChapters input{width:20px;height:20px}
+.picker-actions{padding-top:14px;border-top:1px solid var(--line)}
+#practiceTotal{color:var(--accent);font-size:15px}
+body:has(#practicePicker[open]){overflow:hidden}
+@media(max-width:480px){.modes .practice-mode button{padding:8px 2px;font-size:14px}#practicePicker button{font-size:14px;padding:8px 10px}#practicePicker .picker-actions>.row{width:100%}#practiceApply{flex:1}#practiceChapters label{font-size:14px;gap:6px;padding:8px}#practicePicker .row{gap:5px}}
 @media(max-width:840px){.modes{display:block}.modes .row{gap:6px}.modes button{font-size:15px;padding:10px}.gate{gap:5%}.grid div{padding-left:13%}.brand{font-size:16px}.brand small{font-size:10px}}
 @media(max-width:730px){.gate{display:block;max-width:500px;margin:0 auto}.gate section{padding:22px}.intro h1{font-size:clamp(32px,9vw,43px);margin:8px 0}.intro p,.intro .rules{font-size:15px;line-height:1.65}.intro small{font-size:13px}.grid{margin:15px 0;padding:12px 0}.grid b{font-size:25px}.gate h2{font-size:22px;margin-bottom:14px}.map{grid-template-columns:repeat(5,1fr)}main{padding-top:22px}nav{font-size:14px;min-height:66px;gap:6px}.brand{gap:8px;font-size:15px}.brand svg{width:34px;height:34px}.brand small{font-size:9px}.row{gap:9px}#user{width:100%;order:3;font-size:14px}button{padding:10px 12px}#roster td,#roster th{padding:8px 5px}#roster td button{max-width:127px}#roster tr>:first-child{white-space:normal}article h2{font-size:19px}.opt{padding:10px;gap:9px;font-size:16px}.opt b{width:27px;line-height:27px}#saved{font-size:14px}.control{padding:16px}}
 </style>
@@ -44,5 +64,5 @@ progress{width:100%;accent-color:var(--accent);height:10px;margin:12px 0}article
 <p>系統已記錄您離開考試視窗。若放棄本次考試，這份試卷將無法繼續作答，也不列入最高分。</p>
 <div class="row"><button id="stay">繼續作答</button><button class="danger" id="quit">放棄此次考試</button></div>
 </dialog>
-<script src="./exam.js?v=20261231-2"></script>
+<script src="./exam.js?v=20261231-3"></script>
 </body></html>

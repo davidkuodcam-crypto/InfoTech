@@ -18,6 +18,7 @@ function sync(event){
 if(channel)channel.onmessage=e=>sync(e.data);
 else addEventListener('storage',e=>{if(e.key==='exam-event'&&e.newValue)sync(e.newValue.split('-')[0])});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+let practiceSelection=null;
 let me,paper,pos=0,timer,warning,saving=Promise.resolve(),ending=false;
 function error(t){clearTimeout(warning);$('error').textContent=t;warning=setTimeout(()=>$('error').textContent='',7000)}
 async function api(action,data={},keepalive=false){
@@ -70,11 +71,11 @@ document.addEventListener('visibilitychange',()=>{
 const field=(label,name,type='text',extra='')=>'<label>'+label+'<input required name="'+name+'" type="'+type+'" '+extra+'></label>';
 function submitForm(fn){$('form').onsubmit=run(async e=>{let form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(Object.fromEntries(new FormData(form)))}finally{b.disabled=false}})}
 function login(){
- me=null;$('home').href=courseUrl;$('user').textContent='';$('home').hidden=false;
+ me=null;practiceSelection=null;$('home').href=courseUrl;$('user').textContent='';$('home').hidden=false;
  show(`<div class="gate">
  <div class="intro"><small>115 學年度第 1 學期</small>
- <h1>資訊科技期末考</h1><p>登入後可查看正式考試範圍與練習題庫。</p>
- <div class="grid"><div><b>單選</b>隨機抽題</div><div><b>2<em>分</em></b>每題配分</div><div><b>100<em>分</em></b>滿分</div></div>
+ <h1>資訊科技期末考</h1><p>登入後可依正式考試範圍練習，也可自選章節。</p>
+ <div class="grid"><div><b>50<em>題</em></b>正式考試</div><div><b>2<em>分</em></b>正式考每題</div><div><b>100<em>分</em></b>滿分</div></div>
  <p class="rules">平時可自由練習，練習成績不列入期末考。老師開啟正式考試後，可多次應試，<strong>採計最高分</strong>。</p></div>
  <section><h2>考試登入</h2><form id="form" method="post">
  ${field('學號或管理員帳號','uid','text','autocomplete="username" maxlength="32" autocapitalize="off" spellcheck="false" placeholder="請輸入帳號"')}
@@ -121,11 +122,81 @@ function chapterText(chapters){
  }
  return groups.length?'第 '+groups.join('、')+' 章':'未選取章節'
 }
+function practiceControls(d){
+ if(me.enabled||d.active||!me.scope)return '';
+ return `<div class="practice-mode" role="group" aria-label="選擇練習範圍">
+  <button id="practiceOfficial" type="button">正式考試範圍</button>
+  <button id="practiceCustom" type="button" aria-haspopup="dialog" aria-controls="practicePicker">自訂章節</button>
+ </div>`
+}
+function practicePicker(){
+ return `<dialog id="practicePicker" aria-labelledby="practiceTitle">
+  <div><h2 id="practiceTitle">自訂練習章節</h2>
+   <p class="muted">可單選或複選，僅套用於自己的練習。</p>
+   <div class="row"><button id="practiceUseScope" class="soft">選取正式範圍</button>
+    <div class="row"><button id="practiceAll" class="soft">全選</button><button id="practiceClear" class="soft">清除</button></div>
+   </div>
+  </div>
+  <fieldset class="chapter-grid" id="practiceChapters" aria-labelledby="practiceTitle"></fieldset>
+  <div class="row picker-actions"><b id="practiceTotal" role="status"></b>
+   <div class="row"><button id="practiceCancel" class="soft">取消</button><button id="practiceApply">套用範圍</button></div>
+  </div>
+ </dialog>`
+}
+function rangeSize(chapters){
+ return me.scope.catalog.reduce((sum,c)=>sum+(chapters.includes(c.chapter)?c.count:0),0)
+}
+function bindPracticePicker(){
+ const dialog=$('practicePicker'),fields=$('practiceChapters');
+ const catalog=me.scope.catalog;
+ fields.innerHTML=chapterOptions(catalog,[],'practiceChapter');
+ const inputs=[...fields.querySelectorAll('input')];
+ const selection=()=>inputs.filter(b=>b.checked).map(b=>+b.value);
+ function update(){
+  const ids=selection(),pool=rangeSize(ids);
+  $('practiceTotal').textContent=pool?'已選 '+ids.length+' 章，共 '+pool+' 題，本次練習 '+Math.min(questionsPerPaper,pool)+' 題':'請至少選擇一章';
+  $('practiceApply').disabled=$('practiceClear').disabled=!pool;
+  $('practiceAll').disabled=ids.length===catalog.length
+ }
+ function select(ids){inputs.forEach(b=>b.checked=ids.includes(+b.value));update()}
+ fields.onchange=update;
+ $('practiceOfficial').onclick=()=>{practiceSelection=null;showRanges(me.scope)};
+ $('practiceCustom').onclick=()=>{
+  select(practiceSelection??me.scope.chapters);
+  dialog.showModal();fields.scrollTop=0
+ };
+ $('practiceUseScope').onclick=()=>select(me.scope.chapters);
+ $('practiceAll').onclick=()=>select(catalog.map(c=>c.chapter));
+ $('practiceClear').onclick=()=>select([]);
+ $('practiceCancel').onclick=()=>dialog.close();
+ $('practiceApply').onclick=()=>{
+  const ids=selection();
+  if(!ids.length)return;
+  practiceSelection=ids;dialog.close();showRanges(me.scope)
+ }
+}
 function showRanges(scope){
  const practice=$('practiceRange'),formal=$('formalRange');
  if(!practice||!formal)return;
- practice.textContent=scope?'練習範圍｜第 4 至 13 章，共 '+scope.practiceCount+' 題':'正在確認練習範圍';
- formal.textContent=scope?'正式範圍｜'+chapterText(scope.chapters)+'，共 '+scope.pool+' 題':'正在確認正式考試範圍'
+ formal.textContent=scope?'正式範圍｜'+chapterText(scope.chapters)+'，共 '+scope.pool+' 題':'正在確認正式考試範圍';
+ if(me.enabled){practice.textContent='正式考試期間暫停練習與查閱紀錄。';return}
+ if(me.drill.active){
+  const active=me.drill.activeScope;
+  practice.textContent=active?'未完成｜'+chapterText(active.chapters)+'，共 '+active.size+' 題':'上次練習尚未完成';
+  $('practiceHint').textContent='繼續上次進度，或在作答頁結束這份練習後重選範圍。';
+  return
+ }
+ if(!scope){practice.textContent='請更新考試狀態以取得練習範圍。';return}
+ const ids=practiceSelection??scope.chapters,pool=rangeSize(ids);
+ $('practiceOfficial').setAttribute('aria-pressed',String(!practiceSelection));
+ $('practiceCustom').setAttribute('aria-pressed',String(!!practiceSelection));
+ practice.textContent=chapterText(ids)+'，共 '+pool+' 題';
+ $('practiceHint').textContent=(pool<questionsPerPaper?'本次練習全部 '+pool+' 題，按答對比例換算為百分制。':'隨機抽取 '+questionsPerPaper+' 題，每題 2 分。')+'練習不列入正式成績。'
+}
+function chapterOptions(catalog,saved,name){
+ return catalog.map(c=>`
+   <label><input type="checkbox" name="${name}" value="${esc(c.chapter)}" ${saved.includes(c.chapter)?'checked':''}>
+    <span>第 ${esc(c.chapter)} 章</span><b>${esc(c.title)}</b><span>${esc(c.count)} 題</span></label>`).join('')
 }
 async function dashboard(){
  $('home').href=courseUrl+(me.uid==='admin'?'#it-teacher-return':'');
@@ -134,17 +205,39 @@ async function dashboard(){
  if(me.uid==='admin')return me.initial ? password() : classroom();
  if(me.initial)$('panel').insertAdjacentHTML('beforebegin','<p class="note">您正在使用預設密碼，建議先按「修改密碼」設定個人密碼。</p>');
  const d=me.drill;
- $('panel').outerHTML='<div id="panel" class="modes"><section class="study"><small>平時練習　／　僅自己可見</small><h2>練習最高分　'+(d.best??'—')+'</h2><p>已練習 '+d.count+' 次　・　平均 '+(d.count?(d.total/d.count).toFixed(1):'—')+' 分</p><p class="range" id="practiceRange"></p><p>'+(me.enabled?'正式考試期間暫停練習與查閱紀錄。':'每卷 '+questionsPerPaper+' 題，可暫停、續答或查閱講義，練習分數不列入正式成績。')+'</p><div class="row"><button id="drill">'+(d.active?'繼續練習':'開始隨機練習')+'</button><button class="soft" id="drillList">練習紀錄</button></div></section><section class="hero"><small>正式考試　／　'+(me.enabled?'已開放':'已關閉')+'</small><h2>正式最高分　'+(me.best??'—')+'</h2><p>已交卷 '+me.count+' 次</p><p class="range" id="formalRange" aria-live="polite"></p><p>不限次數，每次隨機抽取 '+questionsPerPaper+' 題，採計最高分。</p><p>'+(me.enabled?'請留在考試視窗，並在老師關閉前交卷。':'老師開啟後，請按「更新考試狀態」。')+'</p><div class="row"><button class="gold" id="start">'+(me.active?'繼續正式考試':'正式考試・隨機出題')+'</button><button class="soft" id="formalList">正式紀錄</button></div></section></div>';
+ $('panel').outerHTML=`<div id="panel" class="modes">
+  <section class="study"><small>平時練習　／　僅自己可見</small>
+   <h2>練習最高分　${d.best??'—'}</h2><p>已練習 ${d.count} 次　・　平均 ${d.count?(d.total/d.count).toFixed(1):'—'} 分</p>
+   ${practiceControls(d)}
+   <p class="range" id="practiceRange" aria-live="polite"></p><p id="practiceHint"></p>
+   <div class="row"><button id="drill">${d.active?'繼續練習':'開始練習'}</button><button class="soft" id="drillList">練習紀錄</button></div>
+  </section>
+  <section class="hero"><small>正式考試　／　${me.enabled?'已開放':'已關閉'}</small>
+   <h2>正式最高分　${me.best??'—'}</h2><p>已交卷 ${me.count} 次</p>
+   <p class="range" id="formalRange" aria-live="polite"></p>
+   <p>不限次數，每次隨機抽取 ${questionsPerPaper} 題，採計最高分。</p>
+   <p>${me.enabled?'請留在考試視窗，並在老師關閉前交卷。':'老師開啟後，請按「更新考試狀態」。'}</p>
+   <div class="row"><button class="gold" id="start">${me.active?'繼續正式考試':'正式考試・隨機出題'}</button><button class="soft" id="formalList">正式紀錄</button></div>
+  </section></div>`;
+ if(!me.enabled&&!d.active&&me.scope){
+  $('panel').insertAdjacentHTML('afterend',practicePicker());
+  bindPracticePicker()
+ }
  showRanges(me.scope);
  if(me.uid==='test')$('panel').insertAdjacentHTML('beforebegin','<p class="note">學生測試帳號・不列入全班統計。</p>');
  $('panel').insertAdjacentHTML('afterend','<button class="soft" id="refreshGate">更新考試狀態</button>');
  click('refreshGate',async()=>{await refreshGate(true)});
- $('drill').disabled=$('drillList').disabled=$('formalList').disabled=me.enabled;
+ $('drill').disabled=me.enabled||(!d.active&&!me.scope);
+ $('drillList').disabled=$('formalList').disabled=me.enabled;
  $('start').disabled=!me.enabled;
  click('drillList',()=>historyList(me,true));click('formalList',()=>historyList(me));
  async function begin(drill){
   const progress=drill?me.drill:me;
-  paper={...await api('start',{drill}),drill};
+  const args={drill};
+  if(drill&&!progress.active&&practiceSelection)args.chapters=practiceSelection;
+  const response=await api('start',args);
+  paper={...response,drill};
+  if(drill)progress.activeScope={chapters:paper.chapters,size:paper.questions.length};
   if(!progress.active)broadcast('start');
   progress.active=paper.paper;pos=Math.max(0,paper.answers.indexOf(-1));
   $('home').hidden=!drill;draw();if(document.hidden)away()
@@ -194,10 +287,7 @@ function examControls({scope,enabled},active){
   <div class="row"><h2 id="scopeTitle">正式考試範圍</h2>
    <div class="row"><button class="soft" id="selectAll">全選</button><button class="soft" id="clearAll">清除</button></div>
   </div>
-  <fieldset aria-labelledby="scopeTitle" id="chapters">${catalog.map(c=>`
-   <label><input type="checkbox" name="chapter" value="${esc(c.chapter)}" ${saved.includes(c.chapter)?'checked':''}>
-    <span>第 ${esc(c.chapter)} 章</span><b>${esc(c.title)}</b><span>${esc(c.count)} 題</span></label>`).join('')}
-  </fieldset>
+  <fieldset class="chapter-grid" aria-labelledby="scopeTitle" id="chapters">${chapterOptions(catalog,saved,'chapter')}</fieldset>
   <div class="row"><div role="status" aria-live="polite">
    <b id="scopeCount"></b><div class="muted" id="scopeHint"></div></div>
    <div class="row"><button id="restoreScope" class="soft" hidden>還原</button>
@@ -300,7 +390,7 @@ async function classroom(){
 async function historyList(u,drill=false){
  const {rows}=await api('history',{uid:u.uid,drill});
  if(!$('records'))return;
- $('records').innerHTML='<section><h2>'+esc(u.name)+(drill?' 的平時練習':' 的正式考試')+'紀錄</h2>'+(rows.length?table(['開始時間（臺灣）','狀態','得分','離開次數','結果'],rows.map((p,i)=>'<tr><td>'+new Date(p.start*1000).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+'</td><td>'+({submitted:'已交卷',active:'作答中',abandoned:'已放棄',closed:'老師關閉・不計分'})[p.state]+'</td><td>'+(p.score??'—')+'</td><td>'+p.exits+'</td><td><button id="h'+i+'">查看</button></td></tr>')):'尚無試卷紀錄。')+'</section>';
+ $('records').innerHTML='<section><h2>'+esc(u.name)+(drill?' 的平時練習':' 的正式考試')+'紀錄</h2>'+(rows.length?table(['開始時間（臺灣）',...(drill?['練習範圍']:[]),'狀態','得分','離開次數','結果'],rows.map((p,i)=>'<tr><td>'+new Date(p.start*1000).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+'</td>'+(drill?'<td>'+esc(chapterText(p.chapters))+'・'+p.size+' 題</td>':'')+'<td>'+({submitted:'已交卷',active:'作答中',abandoned:'已放棄',closed:'老師關閉・不計分'})[p.state]+'</td><td>'+(p.score??'—')+'</td><td>'+p.exits+'</td><td><button id="h'+i+'">查看</button></td></tr>')):'尚無試卷紀錄。')+'</section>';
  if(me.uid==='admin'&&(u.uid==='test'||/^\d{10}$/.test(u.uid))){
   $('records').querySelector('section').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:16px"><span class="muted">'+esc(u.uid)+'　'+esc(u.name)+'</span><button class="danger" id="reset">重設學生密碼</button></div>');
   click('reset',async()=>{
@@ -325,7 +415,10 @@ function question(q,i,a,total,k){
 function draw(){
  const n=paper.answers.filter(x=>x>=0).length,total=paper.questions.length;
  const progress=answered=>'已答 '+answered+' / '+total+'　・　剩餘 '+(total-answered)+' 題';
- show('<div class="row"><b>'+(paper.drill?'練習試卷':'正式考試')+'</b>'+(paper.drill?'<button id="pause" class="soft">暫停練習</button>':'')+'<b id="progressText">'+progress(n)+'</b><span id="saved" class="muted" role="status"></span><button id="end">交卷</button></div><progress aria-label="已答題數" value="'+n+'" max="'+total+'"></progress><article>'+question(paper.questions[pos],pos,paper.answers[pos],total)+'<div class="row"><button id="prev" class="soft">← 上一題</button><button id="next">'+(pos===total-1?'確認交卷':'下一題 →')+'</button></div></article><section><h2>答題卡</h2><div class="map">'+paper.answers.map((a,i)=>'<button class="'+(a<0?'soft ':'')+(pos===i?' here':'')+'" id="q'+i+'" aria-label="第 '+(i+1)+' 題，'+(a<0?'未答':'已答')+'">'+(i+1)+'</button>').join('')+'</div></section>');
+ show('<div class="row"><b>'+(paper.drill?'練習試卷・'+esc(chapterText(paper.chapters)):'正式考試')+'</b>'+(paper.drill?'<div class="row"><button id="pause" class="soft">暫停練習</button><button id="restartDrill" class="danger">結束並重選</button></div>':'')+'<b id="progressText">'+progress(n)+'</b><span id="saved" class="muted" role="status"></span><button id="end">交卷</button></div><progress aria-label="已答題數" value="'+n+'" max="'+total+'"></progress><article>'+question(paper.questions[pos],pos,paper.answers[pos],total)+'<div class="row"><button id="prev" class="soft">← 上一題</button><button id="next">'+(pos===total-1?'確認交卷':'下一題 →')+'</button></div></article><section><h2>答題卡</h2><div class="map">'+paper.answers.map((a,i)=>'<button class="'+(a<0?'soft ':'')+(pos===i?' here':'')+'" id="q'+i+'" aria-label="第 '+(i+1)+' 題，'+(a<0?'未答':'已答')+'">'+(i+1)+'</button>').join('')+'</div></section>');
+ if(paper.drill)click('restartDrill',async()=>{
+  if(confirm('確定要放棄這份練習並重選範圍？本次不計分，結束後無法續答。'))await finish(true)
+ });
  if(paper.drill)click('pause',async()=>{
   if(ending)return;ending=true;app.inert=true;
   try{clearTimeout(timer);const current=paper;await saving;if(paper!==current)return;await api('save',payload());if(paper!==current)return;stop();await dashboard()}
@@ -365,7 +458,7 @@ async function finish(drop=false){
  const current=paper;clearTimeout(timer);app.inert=true;await saving;if(paper!==current)return;
  const p=await api(drop?'abandon':'submit',payload());if(paper!==current)return;
  const drill=paper.drill,progress=drill?me.drill:me;stop();broadcast('end');progress.active='';
- if(drop)return await dashboard();
+ if(drop){if(drill)practiceSelection=null;return await dashboard()}
  progress.best=Math.max(progress.best??0,p.score);progress.count++;if(drill)progress.total+=p.score;review(p,me,drill)
  }catch(e){$('leave').close();document.body.classList.remove('lock');throw e}
  finally{ending=false;app.inert=false}
@@ -379,8 +472,11 @@ click('stay',()=>{$('leave').close();document.body.classList.remove('lock')});cl
 window.addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 window.addEventListener('beforeunload',e=>{if(paper&&!ending){e.preventDefault();e.returnValue=true}});
 function review(p,u,drill=false){
- show('<section class="hero"><small>'+(drill?'平時練習':'正式考試')+'　·　'+esc(u.name)+'　 /　 '+esc(u.uid)+'</small><h1>'+(p.score==null?(p.state==='active'?'作答中':p.state==='closed'?'老師關閉・不計分':'已放棄'):p.score+' 分　・　答對 '+p.score/2+' / '+p.questions.length+' 題')+'</h1><p>離開視窗 '+p.exits+' 次　・　試卷 '+p.paper.slice(0,8)+'</p><button class="gold" id="back">返回'+(me.uid==='admin'?'成績管理':'考試首頁')+'</button></section>'+
- p.questions.map((q,i)=>{let k=p.key?.[i],a=p.answers[i];return '<article>'+question(q,i,a,p.questions.length,k)+'<div class="note"><b>作答 '+(letter[a]??'未答')+(k?'　正解 '+letter[k.correct]+'　'+(a===k.correct?'✓ 2 分':'0 分'):'')+'</b>'+(k?'<p>'+esc(k.why)+'</p>':'')+'</div></article>'}).join('')+'<button id="bottom">返回</button>');
+ const correct=p.key?.filter((k,i)=>k.correct===p.answers[i]).length;
+ const short=drill&&p.questions.length<questionsPerPaper;
+ const range=drill?'　·　'+esc(chapterText(p.chapters)):'';
+ show('<section class="hero"><small>'+(drill?'平時練習':'正式考試')+'　·　'+esc(u.name)+'　 /　 '+esc(u.uid)+range+'</small><h1>'+(p.score==null?(p.state==='active'?'作答中':p.state==='closed'?'老師關閉・不計分':'已放棄'):p.score+' 分　・　答對 '+correct+' / '+p.questions.length+' 題')+'</h1>'+(short?'<p>按答對比例換算為百分制，四捨五入至整數。</p>':'')+'<p>離開視窗 '+p.exits+' 次　・　試卷 '+p.paper.slice(0,8)+'</p><button class="gold" id="back">返回'+(me.uid==='admin'?'成績管理':'考試首頁')+'</button></section>'+
+ p.questions.map((q,i)=>{let k=p.key?.[i],a=p.answers[i];return '<article>'+question(q,i,a,p.questions.length,k)+'<div class="note"><b>作答 '+(letter[a]??'未答')+(k?'　正解 '+letter[k.correct]+'　'+(short?(a===k.correct?'✓ 答對':a<0?'未答':'答錯'):(a===k.correct?'✓ 2 分':'0 分')):'')+'</b>'+(k?'<p>'+esc(k.why)+'</p>':'')+'</div></article>'}).join('')+'<button id="bottom">返回</button>');
  click('back',async()=>{await dashboard();if(me.uid==='admin')await historyList(u)});click('bottom',()=>$('back').click())
 }
 run(async()=>{try{me=await api('me');await dashboard()}catch(e){if(!me&&!e.message.includes('重新登入')){show('<section>暫時無法確認登入狀態，請重新整理。</section>');throw e}if(me)throw e}})()
